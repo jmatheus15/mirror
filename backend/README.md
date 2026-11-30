@@ -39,12 +39,17 @@ Todas as respostas são JSON. Rotas com 🔒 exigem `Authorization: Bearer <toke
 | DELETE | `/api/me` 🔒 | `{password}` | `204` (apaga conta, sessões e tarefas) · 403 · 429 |
 | GET | `/api/tasks?status=all\|pending\|completed&date=AAAA-MM-DD` 🔒 | — | `200 {date, tasks[]}` (hoje por padrão; `date` no passado = só leitura) · 400 data inválida ou futura |
 | GET | `/api/history?days=7\|30\|90` 🔒 | — | `200 {from, to, days[], summary}` (padrão 30) |
+| GET | `/api/habits` 🔒 | — | `200 {habits[], efforts}` |
+| POST | `/api/habits` 🔒 | `{title, effort, weekdays? (0–6)}` | `201 habit` · 409 acima de 20 hábitos |
+| DELETE | `/api/habits/:id` 🔒 | — | `204` (tarefas já geradas ficam) · 404 |
+
+Hábitos geram a tarefa do dia na primeira leitura de `/api/tasks`, `/api/dashboard` ou `/api/history` ([ADR 0020](../docs/adr/0020-habitos.md)).
 | POST | `/api/tasks` 🔒 | `{title (1–120), effort: light\|medium\|heavy}` | `201 task` |
 | PATCH | `/api/tasks/:id` 🔒 | `{title?, completed?}` (ao menos um) | `200 task` · 404 · 409 tarefa de outro dia |
 | DELETE | `/api/tasks/:id` 🔒 | — | `204` · 404 |
 | GET | `/api/dashboard` 🔒 | — | `200 {user, date, efforts, today, progress, streak, week[], achievements[], statistics}` |
 
-Tarefa: `{id, title, effort, date, createdAt, completedAt, completed, quick, xp, earnedXp}`.
+Tarefa: `{id, title, effort, date, createdAt, completedAt, completed, quick, xp, earnedXp, habitId}`.
 Erro: `{error, details?}` — nunca com stack trace.
 
 ## Estrutura

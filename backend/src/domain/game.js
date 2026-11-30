@@ -7,6 +7,8 @@ export const EFFORTS = Object.freeze({
   heavy: { xp: 50, weight: 3 },
 });
 export const EFFORT_KEYS = Object.keys(EFFORTS);
+/** { light: 10, medium: 25, heavy: 50 } — o front mostra estes valores em vez de repeti-los (DRY). */
+export const effortXp = () => Object.fromEntries(EFFORT_KEYS.map((key) => [key, EFFORTS[key].xp]));
 export const QUICK_WINDOW_MS = 60 * 60 * 1000;
 export const QUICK_MULTIPLIER = 2;
 export const XP_PER_LEVEL = 150;
@@ -159,8 +161,7 @@ export function buildDashboard(allTasks, today) {
 
   return {
     date: today,
-    // XP por dificuldade: o front mostra estes valores em vez de repeti-los (DRY).
-    efforts: Object.fromEntries(EFFORT_KEYS.map((key) => [key, EFFORTS[key].xp])),
+    efforts: effortXp(),
     today: { ...todayMetrics, cycle: cycleStatus(todayMetrics) },
     progress,
     streak: currentStreak,

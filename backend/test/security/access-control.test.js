@@ -12,6 +12,9 @@ const PROTECTED = [
   ['GET', '/api/tasks'],
   ['GET', '/api/tasks?date=2026-11-29'],
   ['GET', '/api/history'],
+  ['GET', '/api/habits'],
+  ['POST', '/api/habits'],
+  ['DELETE', '/api/habits/00000000-0000-4000-8000-000000000000'],
   ['POST', '/api/tasks'],
   ['PATCH', '/api/tasks/00000000-0000-4000-8000-000000000000'],
   ['DELETE', '/api/tasks/00000000-0000-4000-8000-000000000000'],
@@ -86,6 +89,17 @@ describe('segurança: autenticação e controle de acesso', async () => {
     const history = await app.api('GET', '/api/history?days=7', { token: bob.token });
     assert.deepEqual(history.body.summary, { activeDays: 0, successDays: 0, averageFocus: 0, xp: 0 });
     assert.ok(!history.text.includes('segredo da Alice'));
+  });
+
+  it('IDOR: hábitos de um usuário não aparecem, não geram tarefas e não são apagados por outro', async () => {
+    const alice = await app.register();
+    const bob = await app.register();
+    const { body: habit } = await app.api('POST', '/api/habits', { token: alice.token, body: { title: 'da Alice', effort: 'light' } });
+
+    assert.equal((await app.api('GET', '/api/habits', { token: bob.token })).body.habits.length, 0);
+    assert.equal((await app.api('GET', '/api/tasks', { token: bob.token })).body.tasks.length, 0);
+    assert.equal((await app.api('DELETE', `/api/habits/${habit.id}`, { token: bob.token })).status, 404);
+    assert.equal((await app.api('GET', '/api/habits', { token: alice.token })).body.habits.length, 1);
   });
 
   it('tarefas de dias passados continuam só leitura', async () => {

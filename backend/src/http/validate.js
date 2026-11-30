@@ -2,7 +2,7 @@ import { BadRequestError } from './errors.js';
 
 /**
  * Valida `input` contra `schema` e devolve só os campos conhecidos, já normalizados.
- * Regra por campo: { type: 'string'|'boolean', required, min, max, trim (padrão true),
+ * Regra por campo: { type: 'string'|'boolean'|'array', required, min, max, trim (padrão true),
  * pattern, enum, check: (v) => boolean, message }.
  * Campos fora do schema são rejeitados (proteção contra mass assignment).
  */
@@ -18,7 +18,8 @@ export function validate(input, schema) {
       if (rule.required) errors[key] = 'obrigatório';
       continue;
     }
-    if (typeof value !== rule.type) {
+    const actualType = Array.isArray(value) ? 'array' : typeof value;
+    if (actualType !== rule.type) {
       errors[key] = `deve ser ${rule.type}`;
       continue;
     }
