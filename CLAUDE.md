@@ -27,14 +27,15 @@ npm start          # sobe a API e o front em http://localhost:3000
 npm test           # todos os testes (node --test)
 npm run test:security
 npm run backup     # cópia do banco em data/backups/
+npm run test:e2e   # E2E no Chromium (antes: npm install e npx playwright install chromium)
 ```
 
-CI: `.github/workflows/ci.yml` roda `npm test` (Node 22 e 24) em todo PR. Deploy: [docs/DEPLOY.md](docs/DEPLOY.md).
+CI: `.github/workflows/ci.yml` roda `npm test` (Node 22 e 24) e os E2E (Playwright, única dependência, só de desenvolvimento) em todo PR. Deploy: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Como trabalhar aqui
 
 1. **Branches:** `main` (estável e docs), `backend`, `frontend`. Nunca commitar direto em `main` código de app. ([ADR 0002](docs/adr/0002-estrategia-de-branches.md))
-2. **Toda funcionalidade nova vem com teste**, e todo endpoint novo ganha casos na suíte de segurança (`backend/test/security/`). Sem teste, não está pronta.
+2. **Toda funcionalidade nova vem com teste**, e todo endpoint novo ganha casos na suíte de segurança (`backend/test/security/`). Fluxo novo de tela ganha um caso em `e2e/`. Sem teste, não está pronta.
 3. **Toda decisão de arquitetura vira um ADR** em `docs/adr/` (copie `0000-template.md`, próximo número livre, atualize o índice).
 4. **Mudou o banco?** Nova migração no fim de `MIGRATIONS` (`backend/src/db/database.js`), nunca editar uma existente. ([ADR 0015](docs/adr/0015-migracoes-versionadas.md))
 5. **Regras de negócio só no servidor** (`backend/src/domain/`). O front apenas exibe. ([ADR 0005](docs/adr/0005-regras-no-servidor-estado-derivado.md))

@@ -47,7 +47,17 @@ Data: 2026-11-30 · Decisões detalhadas em [`docs/adr/`](adr/README.md).
 | Exportar/importar dados (JSON) | ✅ Feito | [0021](adr/0021-exportar-importar.md) |
 | Mais conquistas | ✅ Feito | [0022](adr/0022-conquistas.md) |
 
-Fase 3 (maturidade): E2E, cookie HttpOnly, PWA, fontes locais, acessibilidade.
+## 2.3 Evolução — Fase 3: maturidade (concluída)
+
+| Item | Situação | ADR |
+|---|---|---|
+| Sessão em cookie HttpOnly + proteção CSRF | ✅ Feito | [0023](adr/0023-sessao-em-cookie-httponly.md) |
+| Fontes locais e CSP sem hosts externos | ✅ Feito | [0024](adr/0024-fontes-locais-e-pwa.md) |
+| PWA (instalável, abre offline) | ✅ Feito | [0024](adr/0024-fontes-locais-e-pwa.md) |
+| Auditoria de acessibilidade + teste de contraste | ✅ Feito | [0025](adr/0025-acessibilidade-e-e2e.md) |
+| Testes E2E (Playwright) no CI | ✅ Feito | [0025](adr/0025-acessibilidade-e-e2e.md) |
+
+Ideias para depois: editar hábito, recuperação de senha por e-mail, resumo por dia no banco quando os dados crescerem, actions do CI fixadas por SHA.
 
 ## 3. Arquitetura alvo
 
