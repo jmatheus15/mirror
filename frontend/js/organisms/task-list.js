@@ -1,0 +1,50 @@
+import { html } from '../core/html.js';
+import { define } from '../core/base-element.js';
+import { CardElement } from '../core/card-element.js';
+import { pad } from '../core/copy.js';
+import { caption } from '../atoms/text.js';
+import { filterTabs } from '../molecules/filter-tabs.js';
+import { taskItem } from '../molecules/task-item.js';
+
+const EMPTY = {
+  all: ['Nenhuma tarefa registrada.', 'Defina uma tarefa para iniciar o ciclo.'],
+  pending: ['Nenhuma tarefa pendente.', 'Tudo em dia por aqui.'],
+  completed: ['Nenhuma tarefa concluída ainda.', 'Marque uma tarefa para ela aparecer aqui.'],
+};
+
+/**
+ * Lista de tarefas de hoje. Dados: { tasks, filter, counts }.
+ * Emite: task:toggle { id, completed } · task:delete { id } · filter:change { filter }.
+ */
+export class TaskList extends CardElement {
+  static label = 'TAREFAS ATIVAS';
+  static subtitle = 'Execução do ciclo atual.';
+
+  constructor() {
+    super();
+    this.on('click', '[data-action="toggle"]', (btn) => {
+      this.emit('task:toggle', { id: btn.dataset.id, completed: btn.getAttribute('aria-pressed') !== 'true' });
+    });
+    this.on('click', '[data-action="delete"]', (btn) => {
+      if (confirm('Remover esta tarefa?\n\nSe ela estiver pendente, conta como abandono.')) {
+        this.emit('task:delete', { id: btn.dataset.id });
+      }
+    });
+    this.on('click', '[data-action="filter"]', (btn) => this.emit('filter:change', { filter: btn.dataset.id }));
+  }
+
+  code(data) {
+    return data ? `${pad(data.counts.pending)} ATIVAS` : '';
+  }
+
+  body({ tasks, filter, counts }) {
+    const [title, hint] = EMPTY[filter] ?? EMPTY.all;
+    return html`
+      ${filterTabs({ active: filter, counts })}
+      ${tasks.length
+        ? html`<div class="task-list">${tasks.map(taskItem)}</div>`
+        : html`<div class="empty-state"><p class="empty-state__title">${title}</p>${caption(hint)}</div>`}`;
+  }
+}
+
+define('mr-task-list', TaskList);

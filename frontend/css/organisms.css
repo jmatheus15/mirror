@@ -1,0 +1,215 @@
+/* Organismos: cartões e seções completas. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  transition: border-color 180ms ease;
+}
+
+.card:hover {
+  border-color: rgba(51, 65, 85, 0.9);
+}
+
+.card__body {
+  min-width: 0;
+}
+
+.card__footer {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Performance e progressão ---------- */
+.performance__head,
+.progression__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.performance__head .metric:last-child {
+  align-items: flex-end;
+}
+
+.progression__xp {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.metric-grid .metric {
+  padding: var(--space-4) var(--space-4) var(--space-3) 0;
+}
+
+.metric-grid .metric:nth-child(even) {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--line);
+}
+
+.metric-grid .metric:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Semana, ciclo, conquistas ---------- */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-1);
+}
+
+.cycle__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-label);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.15em;
+}
+
+.achievements {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ---------- Terminal e lista ---------- */
+.terminal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.terminal__input {
+  position: relative;
+}
+
+.terminal__input .input {
+  padding-left: 36px;
+}
+
+.terminal__prompt {
+  position: absolute;
+  top: 50%;
+  left: var(--space-4);
+  transform: translateY(-50%);
+  color: var(--blue);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.terminal__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: calc(var(--space-2) * -1);
+}
+
+.terminal__status {
+  color: var(--blue);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+}
+
+.terminal__status.is-error {
+  color: var(--danger);
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-2) calc(var(--space-2) * -1) 0;
+}
+
+.empty-state {
+  padding: 56px var(--space-8);
+  text-align: center;
+}
+
+.empty-state__title {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- Cabeçalho, marca e erros ---------- */
+.app-header {
+  border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+}
+
+.app-header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  height: 64px;
+}
+
+.app-header__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.app-header__name {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.brand__name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.3em;
+}
+
+.page-error:not(:empty),
+.form-error:not(:empty) {
+  padding: var(--space-3) var(--space-4);
+  color: var(--danger);
+  border: 1px solid rgba(251, 113, 133, 0.4);
+  background: rgba(251, 113, 133, 0.06);
+  font-size: 13px;
+}
+
+.page-error:not(:empty) {
+  margin-top: var(--space-5);
+}
+
+/* ---------- Entrada ---------- */
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  gap: var(--space-4);
+}
+
+.auth-card__title {
+  margin-top: var(--space-3);
+  font-size: 24px;
+  font-weight: 600;
+}

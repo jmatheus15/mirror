@@ -1,5 +1,7 @@
 # MIRROR — Roteiro de vídeo de apresentação
 
+> Escrito para a **versão 1** (dados no navegador). Na v2, antes de gravar: `npm start`, abra http://localhost:3000 e crie uma conta nova em vez de limpar o `localStorage`.
+
 - **Duração alvo:** ~3 minutos
 - **Formato:** narração em off + gravação de tela do app + trechos dos slides
 - **Tom:** direto, confiante, um pouco "sistema/terminal" (combina com o visual do app)

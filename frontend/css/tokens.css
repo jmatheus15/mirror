@@ -1,0 +1,40 @@
+/* Tokens: única fonte de cores, fontes e espaços (DRY). Paleta da versão original. */
+:root {
+  --bg: #090A0F;
+  --bg-deep: #020617;
+  --panel: rgba(15, 17, 24, 0.6);
+  --panel-solid: #0F1118;
+  --panel-hover: rgba(15, 23, 42, 0.5);
+  --line: rgba(30, 41, 59, 0.8);
+  --line-strong: #334155;
+
+  --text: #F8FAFC;
+  --text-soft: #E2E8F0;
+  --text-label: #CBD5E1;
+  --muted: #94A3B8;
+  --dim: #7C8BA1;
+  --faint: #475569;
+
+  --blue: #00A3FF;
+  --blue-soft: #7DD3FC;
+  --blue-wash: rgba(0, 163, 255, 0.08);
+  --danger: #FB7185;
+
+  --effort-light: #6EE7B7;
+  --effort-medium: #FCD34D;
+  --effort-heavy: #FB7185;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Courier New', monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --ease: 150ms ease;
+  --tracking: 0.16em;
+}

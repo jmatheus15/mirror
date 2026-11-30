@@ -1,0 +1,76 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { ApiError, createApi } from '../js/core/api.js';
+
+function memoryStorage() {
+  const map = new Map();
+  return {
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+  };
+}
+
+/** fetch falso que registra as chamadas e responde com a fila `replies`. */
+function fakeFetch(replies) {
+  const calls = [];
+  const fn = async (url, options) => {
+    calls.push({ url, ...options });
+    const { status = 200, body = null } = replies.shift() ?? {};
+    return {
+      status,
+      ok: status >= 200 && status < 300,
+      json: async () => (body === null ? Promise.reject(new Error('sem corpo')) : body),
+    };
+  };
+  return { fn, calls };
+}
+
+describe('cliente da API', () => {
+  it('login guarda o token e as próximas chamadas usam Bearer', async () => {
+    const storage = memoryStorage();
+    const { fn, calls } = fakeFetch([{ body: { token: 'abc', user: { name: 'Ana' } } }, { body: { tasks: [] } }]);
+    const api = createApi({ fetchFn: fn, storage });
+
+    assert.deepEqual(await api.login({ email: 'a@a.com', password: 'x' }), { name: 'Ana' });
+    assert.equal(api.hasSession(), true);
+    await api.tasks('pending');
+    assert.equal(calls[1].url, '/api/tasks?status=pending');
+    assert.equal(calls[1].headers.Authorization, 'Bearer abc');
+    assert.equal(calls[0].headers['Content-Type'], 'application/json');
+  });
+
+  it('401 apaga o token e lança ApiError', async () => {
+    const storage = memoryStorage();
+    storage.setItem('mirror.token', 'velho');
+    const { fn } = fakeFetch([{ status: 401, body: { error: 'Não autenticado.' } }]);
+    const api = createApi({ fetchFn: fn, storage });
+    await assert.rejects(api.dashboard(), (error) => error instanceof ApiError && error.status === 401);
+    assert.equal(api.hasSession(), false);
+  });
+
+  it('erro da API vira mensagem legível; falha de rede também', async () => {
+    const storage = memoryStorage();
+    const { fn } = fakeFetch([{ status: 400, body: { error: 'Dados inválidos.', details: { fields: { title: 'x' } } } }]);
+    const api = createApi({ fetchFn: fn, storage });
+    await assert.rejects(api.createTask('', 'light'), { message: 'Dados inválidos.', status: 400 });
+
+    const offline = createApi({ fetchFn: async () => { throw new TypeError('rede'); }, storage });
+    await assert.rejects(offline.dashboard(), { message: 'Sem conexão com o servidor.', status: 0 });
+  });
+
+  it('id da tarefa é codificado na URL (sem path injection)', async () => {
+    const { fn, calls } = fakeFetch([{ status: 204 }]);
+    const api = createApi({ fetchFn: fn, storage: memoryStorage() });
+    await api.deleteTask('../../auth/logout?x=1');
+    assert.equal(calls[0].url, '/api/tasks/..%2F..%2Fauth%2Flogout%3Fx%3D1');
+  });
+
+  it('logout apaga o token mesmo se a API falhar', async () => {
+    const storage = memoryStorage();
+    storage.setItem('mirror.token', 'abc');
+    const api = createApi({ fetchFn: async () => { throw new TypeError('rede'); }, storage });
+    await assert.rejects(api.logout());
+    assert.equal(api.hasSession(), false);
+  });
+});
