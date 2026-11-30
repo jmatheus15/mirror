@@ -149,7 +149,16 @@ Navegador ──(mesma origem, JSON + Bearer)──► Node.js
 
 Detalhes em [ADR 0011](adr/0011-seguranca-e-testes-de-regressao.md) e [.claude/rules/seguranca.md](../.claude/rules/seguranca.md). Testado automaticamente contra:
 
-SQL injection · XSS armazenado · IDOR · autenticação quebrada · força bruta · enumeração de usuários · senha fraca · mass assignment · payload gigante · JSON malformado · Content-Type errado · prototype pollution · path traversal · clickjacking/headers · CORS · método não permitido.
+SQL injection · XSS armazenado · IDOR · autenticação quebrada · força bruta · enumeração de usuários · senha fraca · mass assignment · payload gigante · JSON malformado · Content-Type errado · prototype pollution · path traversal · clickjacking/headers · CORS · CSRF · método não permitido.
+
+- **Sessão:** no navegador, fica num cookie que o JavaScript não lê (HttpOnly), enviado só para a API e só pelo próprio site. Nada fica no `localStorage` ([ADR 0023](adr/0023-sessao-em-cookie-httponly.md)).
+- **Nada de terceiros:** fontes, estilos e scripts vêm só do próprio site ([ADR 0024](adr/0024-fontes-locais-e-pwa.md)).
+
+## 9.1 Instalar como app e acessibilidade
+
+- **PWA:** no celular ou no Chrome, "Instalar app" ou "Adicionar à tela inicial". Sem internet a interface abre, mas as ações precisam de conexão ([ADR 0024](adr/0024-fontes-locais-e-pwa.md)).
+- **Acessibilidade:** todo texto com contraste ≥ 4,5:1 (testado automaticamente), uso completo pelo teclado, "Pular para o conteúdo" no primeiro Tab, rótulos para leitores de tela e animações desligadas para quem pede menos movimento ([ADR 0025](adr/0025-acessibilidade-e-e2e.md)).
+- **Testes de ponta a ponta:** 7 fluxos rodam num Chromium real a cada PR.
 
 ## 10. Problemas da v1 e situação
 
@@ -172,4 +181,4 @@ SQL injection · XSS armazenado · IDOR · autenticação quebrada · força bru
 - Dados da v1 (no `localStorage`) não são migrados.
 - O GitHub Pages não serve mais o app: é preciso hospedar o Node.js.
 - Rate limit em memória: vale para um único processo do servidor.
-- As fontes ainda vêm do Google Fonts.
+- Offline, a interface abre, mas não dá para criar nem concluir tarefas até a conexão voltar.

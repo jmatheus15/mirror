@@ -50,6 +50,11 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/* main recebe foco pelo "Pular para o conteúdo"; o contorno não é necessário ali. */
+main:focus {
+  outline: none;
+}
+
 .container {
   width: 100%;
   max-width: 1600px;

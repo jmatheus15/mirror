@@ -8,7 +8,7 @@ export class HistoryTemplate extends BaseElement {
 
   template() {
     return html`
-      <main class="container history">
+      <main class="container history" tabindex="-1">
         <mr-history-summary data-feed="history"></mr-history-summary>
         <mr-focus-chart data-feed="history"></mr-focus-chart>
         <div class="history__columns">

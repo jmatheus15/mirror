@@ -1,6 +1,5 @@
-// Cliente da API. fetch e storage são injetáveis para os testes rodarem no Node.
-
-const TOKEN_KEY = 'mirror.token';
+// Cliente da API. A sessão fica no cookie HttpOnly que o servidor define (ADR 0023):
+// o front não guarda nem vê token. `fetchFn` é injetável para os testes rodarem no Node.
 
 export class ApiError extends Error {
   constructor(status, message, details) {
@@ -10,17 +9,14 @@ export class ApiError extends Error {
   }
 }
 
-export function createApi({ fetchFn = globalThis.fetch.bind(globalThis), storage = globalThis.localStorage } = {}) {
+export function createApi({ fetchFn = globalThis.fetch.bind(globalThis) } = {}) {
   async function request(method, path, body) {
-    const token = storage.getItem(TOKEN_KEY);
     let response;
     try {
       response = await fetchFn(path, {
         method,
-        headers: {
-          ...(body && { 'Content-Type': 'application/json' }),
-          ...(token && { Authorization: `Bearer ${token}` }),
-        },
+        credentials: 'same-origin', // envia o cookie de sessão; o navegador põe o Origin nas escritas
+        headers: body ? { 'Content-Type': 'application/json' } : {},
         body: body && JSON.stringify(body),
       });
     } catch {
@@ -28,39 +24,29 @@ export function createApi({ fetchFn = globalThis.fetch.bind(globalThis), storage
     }
 
     const data = response.status === 204 ? null : await response.json().catch(() => null);
-    if (!response.ok) {
-      if (response.status === 401) storage.removeItem(TOKEN_KEY);
-      throw new ApiError(response.status, data?.error ?? 'Erro inesperado.', data?.details);
-    }
+    if (!response.ok) throw new ApiError(response.status, data?.error ?? 'Erro inesperado.', data?.details);
     return data;
-  }
-
-  async function startSession(path, body) {
-    const { token, user } = await request('POST', path, body);
-    storage.setItem(TOKEN_KEY, token);
-    return user;
   }
 
   const taskPath = (id) => `/api/tasks/${encodeURIComponent(id)}`;
 
   return {
-    hasSession: () => Boolean(storage.getItem(TOKEN_KEY)),
-    login: (credentials) => startSession('/api/auth/login', credentials),
-    register: (data) => startSession('/api/auth/register', data),
-    async logout() {
+    /** O usuário da sessão atual, ou null se não houver sessão. */
+    async currentUser() {
       try {
-        await request('POST', '/api/auth/logout');
-      } finally {
-        storage.removeItem(TOKEN_KEY);
+        return (await request('GET', '/api/me')).user;
+      } catch (error) {
+        if (error.status === 401) return null;
+        throw error;
       }
     },
+    login: async (credentials) => (await request('POST', '/api/auth/login', credentials)).user,
+    register: async (data) => (await request('POST', '/api/auth/register', data)).user,
+    logout: () => request('POST', '/api/auth/logout'),
     me: async () => (await request('GET', '/api/me')).user,
     updateProfile: async (changes) => (await request('PATCH', '/api/me', changes)).user,
     changePassword: (currentPassword, newPassword) => request('PUT', '/api/me/password', { currentPassword, newPassword }),
-    async deleteAccount(password) {
-      await request('DELETE', '/api/me', { password });
-      storage.removeItem(TOKEN_KEY);
-    },
+    deleteAccount: (password) => request('DELETE', '/api/me', { password }),
     exportData: () => request('GET', '/api/me/export'),
     importData: (file) => request('POST', '/api/me/import', file),
     dashboard: () => request('GET', '/api/dashboard'),

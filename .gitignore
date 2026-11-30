@@ -2,3 +2,6 @@ video/
 node_modules/
 # Só a pasta do banco na raiz (data/ sem barra ignorava também backend/src/modules/data/)
 /data/
+# Resultados do Playwright
+/test-results/
+/playwright-report/

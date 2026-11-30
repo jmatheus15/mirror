@@ -47,6 +47,23 @@
   transition: color var(--ease), background var(--ease), border-color var(--ease), opacity var(--ease);
 }
 
+/* Fica fora da tela até receber foco pelo teclado (primeiro Tab da página). */
+.btn--skip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  color: var(--bg);
+  background: var(--blue);
+  font-size: 14px;
+  transform: translateY(-200%);
+}
+
+.btn--skip:focus {
+  transform: none;
+}
+
 .btn--system {
   display: flex;
   align-items: center;
@@ -94,7 +111,7 @@
 }
 
 .btn--effort small {
-  color: var(--faint);
+  color: var(--dim);
   font-size: 11px;
 }
 
@@ -371,7 +388,7 @@
 }
 
 .input::placeholder {
-  color: var(--faint);
+  color: var(--dim);
 }
 
 .input:hover {

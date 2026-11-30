@@ -1,6 +1,6 @@
 # 0003 — Backend em Node.js usando só módulos nativos
 
-- **Status:** Aceita
+- **Status:** Aceita · exceção só de desenvolvimento (Playwright para E2E) no [ADR 0025](0025-acessibilidade-e-e2e.md)
 - **Data:** 2026-11-30
 
 ## Contexto

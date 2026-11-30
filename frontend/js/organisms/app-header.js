@@ -15,10 +15,13 @@ export class AppHeader extends BaseElement {
     super();
     this.on('click', '[data-action="profile"]', () => this.emit('profile:open'));
     this.on('click', '[data-action="logout"]', () => this.emit('auth:logout'));
+    // Botão e não link: um href="#..." trocaria a rota por hash (ADR 0019).
+    this.on('click', '[data-action="skip"]', () => document.querySelector('main')?.focus());
   }
 
   template({ name, page }) {
     return html`
+      ${button({ variant: 'skip', action: 'skip', text: 'Pular para o conteúdo' })}
       <header class="app-header">
         <div class="container app-header__bar">
           <p class="brand">${dot('pulse')}<span class="brand__name">MIRROR</span></p>

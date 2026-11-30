@@ -13,7 +13,7 @@ export class DashboardTemplate extends BaseElement {
 
   template() {
     return html`
-      <main class="container dashboard">
+      <main class="container dashboard" tabindex="-1">
         <div class="dashboard__col">
           <mr-performance-card data-feed="dashboard"></mr-performance-card>
           <mr-progression-card data-feed="dashboard"></mr-progression-card>
