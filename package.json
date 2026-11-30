@@ -1,0 +1,17 @@
+{
+  "name": "mirror",
+  "version": "2.0.0",
+  "description": "Painel de produtividade gamificado: API Node.js + front em Atomic Design",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node backend/src/server.js",
+    "backup": "node backend/src/db/backup.js",
+    "test": "node --test \"backend/test/**/*.test.js\" \"frontend/test/**/*.test.js\"",
+    "test:backend": "node --test \"backend/test/**/*.test.js\"",
+    "test:security": "node --test \"backend/test/security/*.test.js\" \"frontend/test/security*.test.js\""
+  }
+}

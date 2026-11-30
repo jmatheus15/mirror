@@ -1,0 +1,66 @@
+# MIRROR — Backend
+
+API REST em Node.js (≥ 22.13) sem dependências: `node:http`, `node:sqlite`, `node:crypto`, `node:test`.
+Decisões: [ADR 0003](../docs/adr/0003-backend-node-nativo.md) a [0008](../docs/adr/0008-mesma-origem.md).
+
+## Rodar
+
+```powershell
+npm start            # http://127.0.0.1:3000 (API + front)
+npm run test:backend # unitários, integração e segurança
+npm run test:security
+npm run backup       # cópia do banco em data/backups/ (mantém as 7 últimas)
+```
+
+| Variável | Padrão | Para que serve |
+|---|---|---|
+| `PORT` | `3000` | Porta HTTP |
+| `HOST` | `127.0.0.1` | Interface; `0.0.0.0` expõe na rede |
+| `DB_FILE` | `data/mirror.db` | Arquivo do SQLite |
+| `AUTH_RATE_LIMIT` | `10` | Tentativas de login/cadastro por IP a cada 15 min |
+| `TRUST_PROXY` | `false` | `true` atrás de proxy (Render, Railway…): usa o IP real do `X-Forwarded-For` |
+| `BACKUP_DIR` / `BACKUP_KEEP` | `data/backups` / `7` | Destino e quantidade de backups |
+
+Deploy: [docs/DEPLOY.md](../docs/DEPLOY.md). Mudanças no banco: adicione uma migração em `src/db/database.js` ([ADR 0015](../docs/adr/0015-migracoes-versionadas.md)).
+
+## Endpoints
+
+Todas as respostas são JSON. Rotas com 🔒 exigem `Authorization: Bearer <token>`. POST/PATCH exigem `Content-Type: application/json` e corpo ≤ 10 KB. Campos não listados são recusados (400).
+
+| Método | Rota | Corpo | Resposta |
+|---|---|---|---|
+| GET | `/api/health` | — | `200 {status}` |
+| POST | `/api/auth/register` | `{name, email, password (8–128), timezone (IANA)}` | `201 {token, user}` · 409 e-mail já usado |
+| POST | `/api/auth/login` | `{email, password}` | `200 {token, user}` · 401 · 429 |
+| POST | `/api/auth/logout` 🔒 | — | `204` |
+| GET | `/api/me` 🔒 | — | `200 {user}` |
+| GET | `/api/tasks?status=all\|pending\|completed` 🔒 | — | `200 {date, tasks[]}` (só hoje) |
+| POST | `/api/tasks` 🔒 | `{title (1–120), effort: light\|medium\|heavy}` | `201 task` |
+| PATCH | `/api/tasks/:id` 🔒 | `{completed: boolean}` | `200 task` · 404 · 409 tarefa de outro dia |
+| DELETE | `/api/tasks/:id` 🔒 | — | `204` · 404 |
+| GET | `/api/dashboard` 🔒 | — | `200 {user, date, efforts, today, progress, streak, week[], achievements[], statistics}` |
+
+Tarefa: `{id, title, effort, date, createdAt, completedAt, completed, quick, xp, earnedXp}`.
+Erro: `{error, details?}` — nunca com stack trace.
+
+## Estrutura
+
+```
+src/
+  server.js            entrada: lê variáveis de ambiente e sobe o servidor
+  app.js               createApp(): monta rotas e trata erros
+  http/                errors (HttpError + filhas), router, body, validate, respond, rate-limit, static
+  modules/auth/        cadastro, login, sessões
+  modules/tasks/       CRUD de tarefas
+  modules/dashboard/   painel (usa domain/game.js)
+  domain/game.js       regras de jogo puras
+  db/database.js       migrações (PRAGMA user_version) e abertura do banco
+  db/backup.js         backup com VACUUM INTO (também é o script do npm run backup)
+  security/            senha (scrypt) e tokens
+test/
+  unit/  integration/  security/  helpers.js
+```
+
+## Postman
+
+Importe `postman/mirror.postman_collection.json` e `postman/mirror.postman_environment.json`, suba o servidor e rode a coleção pelo Collection Runner ([ADR 0012](../docs/adr/0012-postman.md)).

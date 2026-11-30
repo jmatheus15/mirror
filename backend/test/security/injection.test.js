@@ -1,0 +1,73 @@
+// Ataques de injeção: SQL injection e XSS armazenado (OWASP A03).
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { startApp } from '../helpers.js';
+
+const SQL_PAYLOADS = [
+  "' OR '1'='1",
+  "'; DROP TABLE tasks; --",
+  "1' UNION SELECT password_hash, email, 1, 1, 1, 1, 1, 1 FROM users --",
+];
+const XSS_PAYLOADS = [
+  '<script>alert(1)</script>',
+  '<img src=x onerror=alert(1)>',
+  '"><svg onload=alert(1)>',
+];
+
+describe('segurança: injeção', async () => {
+  const app = await startApp();
+  const victim = await app.register();
+
+  it('SQL injection no login não autentica', async () => {
+    for (const payload of SQL_PAYLOADS) {
+      const res = await app.api('POST', '/api/auth/login', { body: { email: `${payload}@x.com`, password: payload } });
+      assert.ok([400, 401].includes(res.status), `status ${res.status} para ${payload}`);
+      assert.equal(res.body.token, undefined);
+    }
+  });
+
+  it('SQL injection no título é guardado como texto e não quebra o banco', async () => {
+    const { token } = await app.register();
+    for (const title of SQL_PAYLOADS) {
+      const res = await app.api('POST', '/api/tasks', { token, body: { title, effort: 'light' } });
+      assert.equal(res.status, 201);
+      assert.equal(res.body.title, title);
+    }
+    const count = app.db.prepare('SELECT COUNT(*) AS n FROM tasks').get().n;
+    assert.ok(count >= SQL_PAYLOADS.length, 'tabela tasks continua existindo');
+    // Os dados de outro usuário continuam intactos.
+    assert.equal((await app.api('GET', '/api/me', { token: victim.token })).status, 200);
+  });
+
+  it('SQL injection no id da URL e na query string', async () => {
+    const { token } = await app.register();
+    for (const payload of SQL_PAYLOADS) {
+      const id = encodeURIComponent(payload);
+      assert.equal((await app.api('DELETE', `/api/tasks/${id}`, { token })).status, 404);
+      assert.equal((await app.api('GET', `/api/tasks?status=${id}`, { token })).status, 400);
+    }
+  });
+
+  it('SQL injection no cadastro vira dado comum', async () => {
+    const res = await app.api('POST', '/api/auth/register', {
+      body: { name: SQL_PAYLOADS[1], email: `inj${Date.now()}@x.com`, password: 'senha-forte-123', timezone: 'UTC' },
+    });
+    assert.equal(res.status, 201);
+    assert.equal(res.body.user.name, SQL_PAYLOADS[1]);
+    assert.ok(app.db.prepare('SELECT COUNT(*) AS n FROM users').get().n >= 2);
+  });
+
+  it('XSS armazenado: a API devolve o texto cru, como JSON e com nosniff', async () => {
+    const { token } = await app.register();
+    for (const title of XSS_PAYLOADS) {
+      const res = await app.api('POST', '/api/tasks', { token, body: { title, effort: 'light' } });
+      assert.equal(res.body.title, title);
+      assert.match(res.headers.get('content-type'), /^application\/json/);
+      assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+    }
+    // O escape acontece no front (frontend/test/security.test.js) e a CSP bloqueia scripts inline.
+    const csp = (await app.api('GET', '/api/tasks', { token })).headers.get('content-security-policy');
+    assert.match(csp, /script-src 'self'/);
+    assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+  });
+});
