@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addDays, buildDashboard, cycleStatus, dateInTimeZone, dayMetrics, earnedXp, isQuick,
-  isValidTimeZone, levelFromXp, streak, week, QUICK_WINDOW_MS,
+  addDays, buildDashboard, buildHistory, cycleStatus, dateInTimeZone, dayMetrics, earnedXp, isQuick,
+  isValidDate, isValidTimeZone, levelFromXp, streak, week, QUICK_WINDOW_MS,
 } from '../../src/domain/game.js';
 
 const done = (effort, date, extra = {}) => ({ effort, date, completedAt: 1, quick: false, deletedAt: null, ...extra });
@@ -18,6 +18,13 @@ describe('datas', () => {
     const t = Date.parse('2026-12-01T02:00:00Z'); // 23h do dia 30 em São Paulo
     assert.equal(dateInTimeZone(t, 'America/Sao_Paulo'), '2026-11-30');
     assert.equal(dateInTimeZone(t, 'UTC'), '2026-12-01');
+  });
+
+  it('valida datas reais no formato AAAA-MM-DD', () => {
+    for (const ok of ['2026-11-30', '2024-02-29']) assert.equal(isValidDate(ok), true, ok);
+    for (const bad of ['2026-02-31', '2026-13-01', '2025-02-29', '0000-00-00', '30/11/2026', '2026-1-1', "2026-11-30' OR 1=1", '']) {
+      assert.equal(isValidDate(bad), false, bad);
+    }
   });
 
   it('valida fusos IANA', () => {
@@ -111,6 +118,33 @@ describe('painel derivado das tarefas', () => {
     assert.equal(d.progress.totalXp, 50);
     assert.equal(d.statistics.quickActions, 1);
     assert.equal(d.today.total, 1);
+  });
+
+  it('histórico: um item por dia, do mais antigo para hoje, com totais do período', () => {
+    const h = buildHistory([
+      done('heavy', '2026-11-28', { quick: true }), // 100 XP
+      done('light', '2026-11-29'),
+      open('light', '2026-11-29'),
+      open('medium', today),
+      done('light', '2026-10-01'), // fora do período de 7 dias
+      done('heavy', '2026-11-27', { deletedAt: 1 }), // excluída não conta
+    ], today, 7);
+
+    assert.equal(h.days.length, 7);
+    assert.equal(h.from, '2026-11-24');
+    assert.equal(h.to, today);
+    assert.deepEqual(h.days.slice(-3).map((d) => [d.date, d.status, d.focus, d.xp]), [
+      ['2026-11-28', 'success', 100, 100],
+      ['2026-11-29', 'failed', 50, 10],
+      ['2026-11-30', 'pending', 0, 0],
+    ]);
+    assert.equal(h.days[3].status, 'empty', 'dia 27 só tinha tarefa excluída');
+    // Média só dos 3 dias com tarefas: (100 + 50 + 0) / 3 = 50.
+    assert.deepEqual(h.summary, { activeDays: 3, successDays: 1, averageFocus: 50, xp: 110 });
+  });
+
+  it('histórico sem tarefas', () => {
+    assert.deepEqual(buildHistory([], today, 30).summary, { activeDays: 0, successDays: 0, averageFocus: 0, xp: 0 });
   });
 
   it('conquistas', () => {

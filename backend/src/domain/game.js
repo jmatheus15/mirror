@@ -35,6 +35,13 @@ export function addDays(date, days) {
   return d.toISOString().slice(0, 10);
 }
 
+/** "AAAA-MM-DD" de um dia que existe (recusa 2026-02-31 e 2026-13-01). */
+export function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(`${value}T00:00:00Z`);
+  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === value;
+}
+
 export const weekdayOf = (date) => new Date(`${date}T00:00:00Z`).getUTCDay();
 
 // ---------- XP e nível ----------
@@ -88,15 +95,34 @@ export function streak(successDates, today) {
   return count;
 }
 
+/** success = tudo feito · failed = dia passado com pendência · pending = hoje em aberto · empty = sem tarefas */
+export function dayStatus(date, tasks, today) {
+  if (isSuccessDay(tasks)) return 'success';
+  if (tasks.length) return date === today ? 'pending' : 'failed';
+  return 'empty';
+}
+
+/** As últimas `count` datas até hoje, da mais antiga para a mais nova. */
+export const lastDates = (today, count) => Array.from({ length: count }, (_, i) => addDays(today, i - (count - 1)));
+
 export function week(today, tasksByDate) {
-  return Array.from({ length: 7 }, (_, i) => {
-    const date = addDays(today, i - 6);
-    const tasks = tasksByDate.get(date) ?? [];
-    let status = 'empty';
-    if (isSuccessDay(tasks)) status = 'success';
-    else if (tasks.length) status = date === today ? 'pending' : 'failed';
-    return { date, weekday: weekdayOf(date), status, today: date === today };
-  });
+  return lastDates(today, 7).map((date) => ({
+    date,
+    weekday: weekdayOf(date),
+    status: dayStatus(date, tasksByDate.get(date) ?? [], today),
+    today: date === today,
+  }));
+}
+
+const aliveTasks = (tasks) => tasks.filter((t) => t.deletedAt == null);
+
+function groupByDate(tasks) {
+  const byDate = new Map();
+  for (const task of tasks) {
+    if (!byDate.has(task.date)) byDate.set(task.date, []);
+    byDate.get(task.date).push(task);
+  }
+  return byDate;
 }
 
 /** idle = sem tarefas · started = nenhuma feita · active = parcial · done = todas feitas */
@@ -120,13 +146,8 @@ export const ACHIEVEMENTS = Object.freeze([
  * shortcut: recalcula sobre todas as tarefas a cada chamada; com milhares de tarefas, criar resumo por dia.
  */
 export function buildDashboard(allTasks, today) {
-  const tasks = allTasks.filter((t) => t.deletedAt == null);
-
-  const byDate = new Map();
-  for (const task of tasks) {
-    if (!byDate.has(task.date)) byDate.set(task.date, []);
-    byDate.get(task.date).push(task);
-  }
+  const tasks = aliveTasks(allTasks);
+  const byDate = groupByDate(tasks);
   const successDates = new Set([...byDate].filter(([, ts]) => isSuccessDay(ts)).map(([d]) => d));
 
   const totalXp = tasks.reduce((sum, t) => sum + earnedXp(t), 0);
@@ -149,6 +170,41 @@ export function buildDashboard(allTasks, today) {
       quickActions: tasks.filter((t) => isCompleted(t) && t.quick).length,
       goalsReached: successDates.size,
       abandoned: allTasks.filter((t) => t.deletedAt != null && !isCompleted(t)).length,
+    },
+  };
+}
+
+// ---------- Histórico ----------
+
+export const HISTORY_PERIODS = Object.freeze([7, 30, 90]);
+
+/** Um resumo por dia dos últimos `days` dias (ADR 0019), mais os totais do período. */
+export function buildHistory(allTasks, today, days) {
+  const byDate = groupByDate(aliveTasks(allTasks));
+  const list = lastDates(today, days).map((date) => {
+    const tasks = byDate.get(date) ?? [];
+    const { total, completed, focus } = dayMetrics(tasks);
+    return {
+      date,
+      weekday: weekdayOf(date),
+      status: dayStatus(date, tasks, today),
+      total,
+      completed,
+      focus,
+      xp: tasks.reduce((sum, t) => sum + earnedXp(t), 0),
+    };
+  });
+  const active = list.filter((day) => day.total > 0);
+  return {
+    from: list[0].date,
+    to: today,
+    days: list,
+    summary: {
+      activeDays: active.length,
+      successDays: list.filter((day) => day.status === 'success').length,
+      // Média só dos dias com tarefas: dia vazio não é dia ruim.
+      averageFocus: active.length ? Math.round(active.reduce((sum, day) => sum + day.focus, 0) / active.length) : 0,
+      xp: list.reduce((sum, day) => sum + day.xp, 0),
     },
   };
 }

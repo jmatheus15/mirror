@@ -48,6 +48,15 @@ describe('segurança: injeção', async () => {
     }
   });
 
+  it('SQL injection nos filtros de data e período é recusado antes do banco', async () => {
+    const { token } = await app.register();
+    for (const payload of SQL_PAYLOADS) {
+      const q = encodeURIComponent(payload);
+      assert.equal((await app.api('GET', `/api/tasks?date=${q}`, { token })).status, 400);
+      assert.equal((await app.api('GET', `/api/history?days=${q}`, { token })).status, 400);
+    }
+  });
+
   it('SQL injection no cadastro vira dado comum', async () => {
     const res = await app.api('POST', '/api/auth/register', {
       body: { name: SQL_PAYLOADS[1], email: `inj${Date.now()}@x.com`, password: 'senha-forte-123', timezone: 'UTC' },

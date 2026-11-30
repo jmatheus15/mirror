@@ -9,6 +9,7 @@ import { authRoutes } from './modules/auth/routes.js';
 import { createTaskService } from './modules/tasks/service.js';
 import { taskRoutes } from './modules/tasks/routes.js';
 import { dashboardRoutes } from './modules/dashboard/routes.js';
+import { historyRoutes } from './modules/history/routes.js';
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
@@ -27,6 +28,7 @@ export function createApp({ db, now = Date.now, staticDir, authRateLimit = 10, a
   authRoutes(router, { auth, authLimiter });
   taskRoutes(router, { tasks });
   dashboardRoutes(router, { tasks });
+  historyRoutes(router, { tasks });
 
   return async function handle(req, res) {
     try {
