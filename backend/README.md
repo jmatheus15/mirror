@@ -21,6 +21,7 @@ npm run backup       # cópia do banco em data/backups/ (mantém as 7 últimas)
 | `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` | — | Banco Turso (na Vercel, criadas pela integração). Sem elas, usa `DB_FILE` |
 | `DB_FILE` | `data/mirror.db` | Arquivo do SQLite local (`:memory:` nos testes/E2E) |
 | `AUTH_RATE_LIMIT` | `10` | Tentativas de login/cadastro/senha/importação por IP a cada 15 min (contadas no banco) |
+| `API_RATE_LIMIT` | `300` | Requisições à API por IP por minuto, em cada instância (memória) |
 | `TRUST_PROXY` | `false` | Servidor local atrás de proxy: usa o IP real do `X-Forwarded-For` (na Vercel é sempre ligado) |
 | `BACKUP_DIR` / `BACKUP_KEEP` | `data/backups` / `7` | Destino e quantidade de backups |
 

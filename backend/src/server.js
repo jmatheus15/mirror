@@ -13,6 +13,7 @@ const app = createApp({
   db,
   staticDir: fileURLToPath(new URL('../../frontend', import.meta.url)),
   authRateLimit: Number(process.env.AUTH_RATE_LIMIT ?? 10),
+  apiRateLimit: Number(process.env.API_RATE_LIMIT ?? 300),
   trustProxy: process.env.TRUST_PROXY === 'true',
 });
 
