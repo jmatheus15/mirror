@@ -1,4 +1,4 @@
-import { describe, it } from 'node:test';
+import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { validate } from '../../src/http/validate.js';
 import { Router } from '../../src/http/router.js';
@@ -66,6 +66,7 @@ describe('Router', () => {
 
 describe('RateLimiter (memória) e DbRateLimiter (banco): mesma regra', async () => {
   const db = await openDatabase();
+  after(() => db.close());
   const kinds = {
     memoria: (options) => new RateLimiter(options),
     banco: (options) => new DbRateLimiter({ db, ...options }),

@@ -23,7 +23,12 @@ export async function startApp({ now = NOON_SAO_PAULO, authRateLimit = 1000, api
   const server = createServer(handler);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
-  after(() => new Promise((resolve) => server.close(resolve)));
+  // Fecha servidor e banco: conexão nativa do libsql aberta no fim do processo pode derrubá-lo (ADR 0026).
+  after(async () => {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    db.close();
+  });
 
   async function api(method, path, { token, body, raw, headers = {} } = {}) {
     const res = await fetch(base + path, {

@@ -68,7 +68,7 @@ src/
   modules/tasks/       CRUD de tarefas
   modules/dashboard/   painel (usa domain/game.js)
   domain/game.js       regras de jogo puras
-  db/database.js       migrações (PRAGMA user_version) e abertura do banco
+  db/database.js       migrações (tabela _schema_version) e abertura do banco (libsql)
   db/backup.js         backup com VACUUM INTO (também é o script do npm run backup)
   security/            senha (scrypt) e tokens
 test/
