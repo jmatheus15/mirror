@@ -24,6 +24,7 @@ export class AppHeader extends BaseElement {
           <p class="brand">${dot('pulse')}<span class="brand__name">MIRROR</span></p>
           <nav class="app-header__nav" aria-label="Principal">
             ${navLink({ href: '#/', text: 'PAINEL', current: page === 'dashboard' })}
+            ${navLink({ href: '#/habitos', text: 'HÁBITOS', current: page === 'habits' })}
             ${navLink({ href: '#/historico', text: 'HISTÓRICO', current: page === 'history' })}
           </nav>
           <div class="app-header__user">

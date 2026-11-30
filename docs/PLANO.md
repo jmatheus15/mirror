@@ -43,7 +43,7 @@ Data: 2026-11-30 · Decisões detalhadas em [`docs/adr/`](adr/README.md).
 | Perfil: nome, fuso (1×/24 h), senha, excluir conta | ✅ Feito | [0018](adr/0018-perfil-conta-e-edicao.md) |
 | Editar o título da tarefa | ✅ Feito | [0018](adr/0018-perfil-conta-e-edicao.md) |
 | Histórico de dias anteriores e gráfico | ✅ Feito | [0019](adr/0019-historico.md) |
-| Hábitos (tarefas recorrentes) | Pendente | — |
+| Hábitos (tarefas recorrentes) | ✅ Feito | [0020](adr/0020-habitos.md) |
 | Exportar/importar dados (JSON) | Pendente | — |
 | Mais conquistas | Pendente | — |
 

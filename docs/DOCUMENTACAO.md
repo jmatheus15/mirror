@@ -83,7 +83,9 @@ Em telas grandes, grade de 3 colunas (3 · 6 · 3). No celular, os blocos empilh
 | | **REGISTRO** | 4 conquistas |
 | | **TELEMETRIA** | Ações rápidas, metas alcançadas, tarefas abandonadas |
 
-No topo: marca, navegação **PAINEL / HISTÓRICO**, nome da pessoa e os botões **PERFIL** e **SAIR**.
+No topo: marca, navegação **PAINEL / HÁBITOS / HISTÓRICO**, nome da pessoa e os botões **PERFIL** e **SAIR**.
+
+**HÁBITOS** (`#/habitos`) cria tarefas que se repetem: título, dificuldade e dias da semana (todos marcados por padrão). No dia certo, a tarefa aparece sozinha no painel com a etiqueta **HÁBITO**, na primeira vez que você abre o app. Dias em que você não abriu o app não ganham tarefas pendentes. Excluir a tarefa do dia não a recria; excluir o hábito mantém as tarefas que ele já criou — [ADR 0020](adr/0020-habitos.md).
 
 **HISTÓRICO** (`#/historico`) mostra os últimos 7, 30 ou 90 dias: dias de sucesso, dias ativos, foco médio e XP do período; um gráfico de barras com o foco de cada dia (passe o mouse para ver os números); e uma tabela dos dias com tarefas. **VER** em uma linha mostra as tarefas daquele dia, só para leitura — [ADR 0019](adr/0019-historico.md).
 

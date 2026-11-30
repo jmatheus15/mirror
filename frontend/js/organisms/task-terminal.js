@@ -10,14 +10,20 @@ import { effortSelector } from '../molecules/effort-selector.js';
 const NO_EFFORT = 'NÃO DEFINIDA';
 
 /**
- * Terminal de criação de tarefa. Recebe { efforts } uma vez; depois guarda o próprio estado
- * (dificuldade escolhida) sem re-renderizar, para não apagar o que a pessoa digitou.
- * Emite: task:create { title, effort }.
+ * Terminal de criação: título + dificuldade. Recebe { efforts } uma vez; depois guarda o próprio
+ * estado sem re-renderizar, para não apagar o que a pessoa digitou.
+ * Emite `static event` com { title, effort, ...extraValues() }.
+ *
+ * Pontos de extensão para as filhas (ex.: HabitForm, ADR 0020):
+ * extraFields() acrescenta campos ao formulário; extraValues() devolve dados extras ou null para cancelar.
  */
 export class TaskTerminal extends CardElement {
   static label = 'TERMINAL DE TAREFAS';
   static subtitle = 'Transforme intenção em execução.';
   static code = 'INPUT';
+  static event = 'task:create';
+  static submitText = 'INICIAR TAREFA';
+  static placeholder = 'Digite a próxima tarefa…';
 
   #effort = null;
 
@@ -31,27 +37,47 @@ export class TaskTerminal extends CardElement {
   }
 
   body({ efforts }) {
+    const { placeholder, submitText } = this.constructor;
+    const inputId = `${this.localName}-title`;
     return html`
       <form class="terminal" novalidate>
-        <label class="visually-hidden" for="task-title">Nova tarefa</label>
+        <label class="visually-hidden" for="${inputId}">Título</label>
         <div class="terminal__input">
           <span class="terminal__prompt" aria-hidden="true">&gt;</span>
-          ${input({ name: 'title', id: 'task-title', placeholder: 'Digite a próxima tarefa…', maxlength: 120 })}
+          ${input({ name: 'title', id: inputId, placeholder, maxlength: 120 })}
         </div>
         <div class="terminal__row">
           ${label('DIFICULDADE')}
           <span class="terminal__status" data-role="effort-status" aria-live="polite">${NO_EFFORT}</span>
         </div>
         ${effortSelector({ efforts, selected: null })}
-        ${button({ type: 'submit', variant: 'system', content: html`<span>INICIAR TAREFA</span><span class="btn__hint">ENTER</span>` })}
+        ${this.extraFields()}
+        ${button({ type: 'submit', variant: 'system', content: html`<span>${submitText}</span><span class="btn__hint">ENTER</span>` })}
       </form>`;
   }
 
-  /** Limpa o formulário depois que a página criou a tarefa. */
+  extraFields() {
+    return '';
+  }
+
+  extraValues() {
+    return {};
+  }
+
+  /** Limpa o formulário depois que a página criou o item. */
   reset() {
     this.querySelector('form')?.reset();
     this.#selectEffort(null);
     this.querySelector('input')?.focus();
+  }
+
+  /** Mensagem ao lado de "DIFICULDADE"; isError pinta de vermelho e volta ao normal sozinha. */
+  setStatus(text, isError = false) {
+    const status = this.querySelector('[data-role="effort-status"]');
+    if (!status) return;
+    status.textContent = text;
+    status.classList.toggle('is-error', isError);
+    if (isError) setTimeout(() => this.setStatus(this.#effort ? EFFORT_LABELS[this.#effort] : NO_EFFORT), 1600);
   }
 
   #selectEffort(effort) {
@@ -59,14 +85,7 @@ export class TaskTerminal extends CardElement {
     for (const btn of this.querySelectorAll('[data-action="select-effort"]')) {
       btn.setAttribute('aria-pressed', String(btn.dataset.id === effort));
     }
-    this.#setStatus(effort ? EFFORT_LABELS[effort] : NO_EFFORT);
-  }
-
-  #setStatus(text, isError = false) {
-    const status = this.querySelector('[data-role="effort-status"]');
-    if (!status) return;
-    status.textContent = text;
-    status.classList.toggle('is-error', isError);
+    this.setStatus(effort ? EFFORT_LABELS[effort] : NO_EFFORT);
   }
 
   #submit() {
@@ -77,11 +96,12 @@ export class TaskTerminal extends CardElement {
       return;
     }
     if (!this.#effort) {
-      this.#setStatus('SELECIONE A DIFICULDADE', true);
-      setTimeout(() => { if (!this.#effort) this.#setStatus(NO_EFFORT); }, 1600);
+      this.setStatus('SELECIONE A DIFICULDADE', true);
       return;
     }
-    this.emit('task:create', { title, effort: this.#effort });
+    const extra = this.extraValues();
+    if (extra === null) return;
+    this.emit(this.constructor.event, { title, effort: this.#effort, ...extra });
   }
 }
 

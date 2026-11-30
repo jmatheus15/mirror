@@ -49,6 +49,20 @@
   }
 }
 
+.habits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+  padding-block: var(--space-6);
+}
+
+@media (min-width: 1024px) {
+  .habits {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
 .auth-layout {
   display: grid;
   place-items: center;
