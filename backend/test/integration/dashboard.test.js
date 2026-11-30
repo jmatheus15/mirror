@@ -17,6 +17,7 @@ describe('painel', async () => {
     assert.equal(res.status, 200);
     assert.equal(res.body.user.name, 'Bia');
     assert.equal(res.body.date, '2026-11-30');
+    assert.deepEqual(res.body.efforts, { light: 10, medium: 25, heavy: 50 });
     assert.deepEqual(res.body.today, { total: 0, completed: 0, pending: 0, focus: 0, resistance: 100, impact: 0, cycle: 'idle' });
     assert.deepEqual(res.body.progress, { totalXp: 0, level: 1, xpInLevel: 0, xpForNext: 150 });
     assert.equal(res.body.week.length, 7);

@@ -33,7 +33,7 @@ Todas as respostas são JSON. Rotas com 🔒 exigem `Authorization: Bearer <toke
 | POST | `/api/tasks` 🔒 | `{title (1–120), effort: light\|medium\|heavy}` | `201 task` |
 | PATCH | `/api/tasks/:id` 🔒 | `{completed: boolean}` | `200 task` · 404 · 409 tarefa de outro dia |
 | DELETE | `/api/tasks/:id` 🔒 | — | `204` · 404 |
-| GET | `/api/dashboard` 🔒 | — | `200 {user, date, today, progress, streak, week[], achievements[], statistics}` |
+| GET | `/api/dashboard` 🔒 | — | `200 {user, date, efforts, today, progress, streak, week[], achievements[], statistics}` |
 
 Tarefa: `{id, title, effort, date, createdAt, completedAt, completed, quick, xp, earnedXp}`.
 Erro: `{error, details?}` — nunca com stack trace.

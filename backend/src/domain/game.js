@@ -138,6 +138,8 @@ export function buildDashboard(allTasks, today) {
 
   return {
     date: today,
+    // XP por dificuldade: o front mostra estes valores em vez de repeti-los (DRY).
+    efforts: Object.fromEntries(EFFORT_KEYS.map((key) => [key, EFFORTS[key].xp])),
     today: { ...todayMetrics, cycle: cycleStatus(todayMetrics) },
     progress,
     streak: currentStreak,
