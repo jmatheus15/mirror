@@ -1,0 +1,38 @@
+# MIRROR — guia para o Claude
+
+Painel pessoal de produtividade gamificado: tarefas do dia viram XP, níveis, streak e conquistas.
+Plano em [docs/PLANO.md](docs/PLANO.md). Decisões em [docs/adr/](docs/adr/README.md). Regras em [.claude/rules/](.claude/rules/).
+
+## Stack
+
+- **Backend:** Node.js ≥ 22.13 só com módulos nativos (`node:http`, `node:sqlite`, `node:crypto`, `node:test`). Nenhuma dependência de runtime. ([ADR 0003](docs/adr/0003-backend-node-nativo.md))
+- **Banco:** SQLite em arquivo (`data/mirror.db`), em memória nos testes. ([ADR 0004](docs/adr/0004-sqlite.md))
+- **Frontend:** HTML + CSS próprio + JavaScript (ES modules), sem build. Atomic Design com Web Components. ([ADR 0009](docs/adr/0009-frontend-atomic-design.md))
+- **API:** REST/JSON em `/api/*`, autenticação `Authorization: Bearer <token>`. O backend também serve o front (mesma origem). ([ADR 0008](docs/adr/0008-mesma-origem.md))
+
+## Estrutura
+
+```
+backend/src/      server.js (entrada) · app.js (monta rotas) · http/ · modules/ · domain/ · db/ · security/
+backend/test/     unit/ · integration/ · security/
+frontend/         index.html · css/ · js/{core,atoms,molecules,organisms,templates,pages}/ · test/
+postman/          coleção e ambiente para testar a API
+docs/             PLANO.md · adr/ · DOCUMENTACAO.md · ROTEIRO_VIDEO.md
+```
+
+## Comandos
+
+```powershell
+npm start          # sobe a API e o front em http://localhost:3000
+npm test           # todos os testes (node --test)
+npm run test:security
+```
+
+## Como trabalhar aqui
+
+1. **Branches:** `main` (estável e docs), `backend`, `frontend`. Nunca commitar direto em `main` código de app. ([ADR 0002](docs/adr/0002-estrategia-de-branches.md))
+2. **Toda funcionalidade nova vem com teste**, e todo endpoint novo ganha casos na suíte de segurança (`backend/test/security/`). Sem teste, não está pronta.
+3. **Toda decisão de arquitetura vira um ADR** em `docs/adr/` (copie `0000-template.md`, próximo número livre, atualize o índice).
+4. **Regras de negócio só no servidor** (`backend/src/domain/`). O front apenas exibe. ([ADR 0005](docs/adr/0005-regras-no-servidor-estado-derivado.md))
+5. **Princípios:** Atomic Design, herança onde há "é um", DRY, KISS. Detalhes em [.claude/rules/principios.md](.claude/rules/principios.md).
+6. Textos da interface em **português do Brasil**.
