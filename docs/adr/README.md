@@ -29,3 +29,4 @@ Cada arquivo registra uma decisão: contexto, decisão, alternativas e consequê
 | [0023](0023-sessao-em-cookie-httponly.md) | Sessão do navegador em cookie HttpOnly + CSRF | Aceita |
 | [0024](0024-fontes-locais-e-pwa.md) | Fontes locais e PWA | Aceita |
 | [0025](0025-acessibilidade-e-e2e.md) | Auditoria de acessibilidade e testes E2E (Playwright) | Aceita |
+| [0026](0026-vercel-e-turso.md) | Produção na Vercel com banco Turso | Aceita |

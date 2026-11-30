@@ -2,7 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { validate } from '../../src/http/validate.js';
 import { Router } from '../../src/http/router.js';
-import { RateLimiter } from '../../src/http/rate-limit.js';
+import { DbRateLimiter, RateLimiter } from '../../src/http/rate-limit.js';
+import { openDatabase } from '../../src/db/database.js';
 import { BadRequestError, HttpError, MethodNotAllowedError, TooManyRequestsError } from '../../src/http/errors.js';
 import { hashPassword, verifyPassword } from '../../src/security/password.js';
 import { hashToken, newToken } from '../../src/security/tokens.js';
@@ -63,16 +64,51 @@ describe('Router', () => {
   });
 });
 
-describe('RateLimiter', () => {
-  it('bloqueia depois do limite e libera na janela seguinte', () => {
+describe('RateLimiter (memória) e DbRateLimiter (banco): mesma regra', async () => {
+  const db = await openDatabase();
+  const kinds = {
+    memoria: (options) => new RateLimiter(options),
+    banco: (options) => new DbRateLimiter({ db, ...options }),
+  };
+
+  for (const [kind, make] of Object.entries(kinds)) {
+    it(`${kind}: bloqueia depois do limite e libera na janela seguinte`, async () => {
+      let time = 0;
+      const limiter = make({ limit: 2, windowMs: 1000, now: () => time });
+      const key = `k-${kind}`;
+      await limiter.hit(key);
+      await limiter.hit(key);
+      await assert.rejects(limiter.hit(key), (error) => error instanceof TooManyRequestsError && error.retryAfter === 1);
+      await limiter.hit(`outra-${kind}`);
+      time = 1000;
+      await limiter.hit(key);
+    });
+  }
+
+  it('banco: duas instâncias (duas funções da Vercel) dividem a mesma contagem (ADR 0026)', async () => {
+    const options = { db, limit: 3, windowMs: 60_000, now: () => 0 };
+    const a = new DbRateLimiter(options);
+    const b = new DbRateLimiter(options);
+    await a.hit('login:1.2.3.4');
+    await b.hit('login:1.2.3.4');
+    await a.hit('login:1.2.3.4');
+    await assert.rejects(b.hit('login:1.2.3.4'), TooManyRequestsError);
+  });
+
+  it('banco: contagem atômica com requisições simultâneas', async () => {
+    const limiter = new DbRateLimiter({ db, limit: 5, windowMs: 60_000, now: () => 0 });
+    const results = await Promise.allSettled(Array.from({ length: 8 }, () => limiter.hit('simultaneo')));
+    assert.equal(results.filter((r) => r.status === 'fulfilled').length, 5);
+    assert.equal(results.filter((r) => r.status === 'rejected').length, 3);
+  });
+
+  it('banco: janelas vencidas são apagadas', async () => {
     let time = 0;
-    const limiter = new RateLimiter({ limit: 2, windowMs: 1000, now: () => time });
-    limiter.hit('k');
-    limiter.hit('k');
-    assert.throws(() => limiter.hit('k'), TooManyRequestsError);
-    limiter.hit('outra-chave');
-    time = 1000;
-    limiter.hit('k');
+    const limiter = new DbRateLimiter({ db, limit: 5, windowMs: 1000, now: () => time });
+    await limiter.hit('velha');
+    time = 5000;
+    await limiter.hit('nova');
+    assert.equal(await db.get('SELECT key FROM rate_limits WHERE key = ?', ['velha']), undefined);
   });
 });
 

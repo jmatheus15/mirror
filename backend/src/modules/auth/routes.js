@@ -24,42 +24,42 @@ const clearCookie = (ctx) => ({ 'Set-Cookie': clearSessionCookie({ secure: ctx.s
 
 export function authRoutes(router, { auth, authLimiter }) {
   router.post('/api/auth/register', async (ctx) => {
-    authLimiter.hit(`register:${ctx.ip}`);
+    await authLimiter.hit(`register:${ctx.ip}`);
     const session = await auth.register(validate(await ctx.json(), registerSchema));
     return [201, session, withCookie(ctx, session)];
   });
 
   router.post('/api/auth/login', async (ctx) => {
-    authLimiter.hit(`login:${ctx.ip}`);
+    await authLimiter.hit(`login:${ctx.ip}`);
     const session = await auth.login(validate(await ctx.json(), loginSchema));
     return [200, session, withCookie(ctx, session)];
   });
 
-  router.post('/api/auth/logout', (ctx) => {
-    ctx.user();
-    auth.logout(ctx.token);
+  router.post('/api/auth/logout', async (ctx) => {
+    await ctx.user();
+    await auth.logout(ctx.token);
     return [204, undefined, clearCookie(ctx)];
   });
 
-  router.get('/api/me', (ctx) => [200, { user: ctx.user() }]);
+  router.get('/api/me', async (ctx) => [200, { user: await ctx.user() }]);
 
   router.patch('/api/me', async (ctx) => {
-    const user = ctx.user();
+    const user = await ctx.user();
     const data = requireAtLeastOne(validate(await ctx.json(), profileSchema));
-    return [200, { user: auth.updateProfile(user, data) }];
+    return [200, { user: await auth.updateProfile(user, data) }];
   });
 
   // Pedem a senha atual: entram no rate limit como o login (força bruta na senha).
   router.put('/api/me/password', async (ctx) => {
-    const user = ctx.user();
-    authLimiter.hit(`password:${ctx.ip}`);
+    const user = await ctx.user();
+    await authLimiter.hit(`password:${ctx.ip}`);
     await auth.changePassword(user, ctx.token, validate(await ctx.json(), passwordSchema));
     return [204];
   });
 
   router.delete('/api/me', async (ctx) => {
-    const user = ctx.user();
-    authLimiter.hit(`delete-account:${ctx.ip}`);
+    const user = await ctx.user();
+    await authLimiter.hit(`delete-account:${ctx.ip}`);
     await auth.deleteAccount(user, validate(await ctx.json(), deleteSchema));
     return [204, undefined, clearCookie(ctx)];
   });

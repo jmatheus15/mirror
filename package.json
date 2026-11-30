@@ -17,5 +17,8 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1"
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0"
   }
 }

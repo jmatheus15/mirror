@@ -1,57 +1,45 @@
-# Deploy do MIRROR
+# Deploy do MIRROR (Vercel + Turso)
 
-O MIRROR é um único processo Node.js que serve a API e o front. Qualquer serviço que rode Node ≥ 22.13 e ofereça **disco persistente** funciona. Decisões em [ADR 0017](adr/0017-deploy-atras-de-proxy.md).
+O MIRROR roda na **Vercel**: o front é servido como arquivos estáticos (`frontend/`) e a API é uma função serverless (`api/index.js`). O banco é o **Turso** (SQLite na nuvem), criado pela integração da Vercel. Decisões em [ADR 0026](adr/0026-vercel-e-turso.md).
 
-## O que o serviço precisa
+## Primeira vez
 
-| Item | Valor |
-|---|---|
-| Comando de build | nenhum (sem dependências) |
-| Comando de start | `npm start` |
-| Versão do Node | 22 ou 24 (lida de `engines` no `package.json`) |
-| Disco persistente | montado, por exemplo, em `/var/data` |
-| Health check | `GET /api/health` → `200` |
+1. **Importar o projeto:** em vercel.com, **Add New… → Project**, escolha o repositório `mirror` do GitHub.
+   - Framework Preset: **Other**.
+   - Não precisa mudar nada: o `vercel.json` já define o diretório (`frontend`), a instalação e as rotas.
+2. **Criar o banco:** no projeto, **Storage → Create Database → Turso**, aceite os termos e conecte o banco ao projeto (Production e Preview). A integração cria as variáveis `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN`.
+3. **Publicar de novo** (Deployments → Redeploy), para a função enxergar as variáveis.
+4. Confira `https://<seu-projeto>.vercel.app/api/health` → `{"status":"ok"}`.
+
+As tabelas são criadas sozinhas na primeira requisição (migrações; ADR 0015/0026).
 
 ## Variáveis de ambiente
 
-| Variável | Produção | Por quê |
+| Variável | Quem define | Para que serve |
 |---|---|---|
-| `HOST` | `0.0.0.0` | O padrão `127.0.0.1` não aceita conexões de fora |
-| `PORT` | definida pela plataforma | O servidor já lê `PORT` |
-| `DB_FILE` | `/var/data/mirror.db` | O banco precisa ficar no disco persistente; fora dele, é apagado a cada deploy |
-| `TRUST_PROXY` | `true` | A plataforma fica na frente do app (proxy). Sem isso, todos os usuários parecem ter o mesmo IP e o rate limit de login bloqueia todo mundo junto |
-| `AUTH_RATE_LIMIT` | `10` (padrão) | Tentativas de login/cadastro por IP a cada 15 min |
+| `TURSO_DATABASE_URL` | Integração Turso | Endereço do banco |
+| `TURSO_AUTH_TOKEN` | Integração Turso | Token de acesso ao banco |
+| `AUTH_RATE_LIMIT` | Opcional (padrão 10) | Tentativas de login/senha/importação por IP a cada 15 min |
 
-> ⚠️ Só use `TRUST_PROXY=true` atrás de um proxy que **acrescenta** o IP real ao `X-Forwarded-For` (Render, Railway, Fly.io, Heroku fazem isso). Rodando exposto direto na internet, deixe desligado: o cliente poderia forjar o header.
+`TRUST_PROXY` não é necessária: na Vercel a função sempre confia no `X-Forwarded-For` da própria Vercel.
 
-## Exemplo: Render
+## Dia a dia
 
-1. **New → Web Service** e escolha o repositório `mirror`, branch `main`.
-2. Runtime **Node**. Build command: deixe vazio ou `true`. Start command: `npm start`.
-3. Em **Disks**, adicione um disco montado em `/var/data` (exige plano pago; o plano grátis não tem disco persistente e perde os dados a cada deploy).
-4. Em **Environment**, crie as variáveis da tabela acima.
-5. Health check path: `/api/health`.
+- **Merge na `main`** publica em produção automaticamente.
+- **Cada PR** ganha uma URL de preview (usa o mesmo banco, se a integração estiver ligada também para Preview).
+- O CI (testes + E2E) precisa passar antes do merge (proteção da `main`).
 
-Railway (volume) e Fly.io (volume) seguem o mesmo padrão: start `npm start`, volume para `DB_FILE` e as mesmas variáveis.
+## Backup e restauração
 
-## HTTPS
+- **Turso:** o painel do Turso tem restauração para um ponto no tempo (Point-in-Time Restore). Para uma cópia manual: `turso db shell <banco> .dump > backup.sql` (CLI do Turso).
+- **Seus dados como usuário:** Perfil → **Baixar meus dados (JSON)** (ADR 0021).
+- `npm run backup` vale só para o banco local (`data/mirror.db`).
 
-As plataformas acima entregam HTTPS automático. O app já envia `Strict-Transport-Security` (HSTS), que o navegador só respeita em HTTPS.
-
-## Backup
+## Rodar localmente
 
 ```powershell
-npm run backup
+npm install
+npm start
 ```
 
-Cria `mirror-<data>.db` em `data/backups/` (ou em `BACKUP_DIR`) e mantém as 7 cópias mais recentes (`BACKUP_KEEP`). Pode rodar com o servidor ligado.
-
-Em produção:
-
-- Agende o comando (cron job da plataforma) uma vez por dia, com `DB_FILE` e `BACKUP_DIR=/var/data/backups`.
-- **Copie os backups para fora do servidor** de tempos em tempos: backup no mesmo disco não protege contra perda do disco.
-- Para restaurar: pare o serviço, substitua o arquivo de `DB_FILE` por um backup e suba de novo. As migrações atualizam o banco se o backup for de uma versão anterior.
-
-## Atualizações de banco
-
-O banco é migrado automaticamente ao subir o servidor ([ADR 0015](adr/0015-migracoes-versionadas.md)). Se o código for mais antigo que o banco (rollback de deploy), o servidor se recusa a subir em vez de corromper dados: volte para a versão nova do código.
+Sem `TURSO_DATABASE_URL`, o app usa o SQLite local em `data/mirror.db`. Com ela (ex.: `vercel env pull .env.local` e carregando o arquivo), usa o Turso.

@@ -84,7 +84,7 @@ describe('segurança: senhas', async () => {
 
   it('senha nunca é guardada nem devolvida em texto', async () => {
     const { user, password } = await app.register();
-    const row = app.db.prepare('SELECT password_hash FROM users WHERE email = ?').get(user.email);
+    const row = (await app.db.get('SELECT password_hash FROM users WHERE email = ?', [user.email]));
     assert.match(row.password_hash, /^scrypt\$/);
     assert.ok(!row.password_hash.includes(password));
     assert.equal(JSON.stringify(user).includes('password'), false);

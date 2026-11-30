@@ -30,6 +30,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
+          cache: npm
+      # Só as dependências de runtime (cliente do Turso; ADR 0026). O Playwright fica para o job de E2E.
+      - run: npm ci --omit=dev
       - run: npm test
 
   # Fluxos reais num Chromium (ADR 0025). Usa a única dependência do projeto, só de desenvolvimento.

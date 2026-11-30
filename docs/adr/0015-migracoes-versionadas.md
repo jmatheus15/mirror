@@ -1,6 +1,6 @@
 # 0015 — Migrações de banco versionadas com `PRAGMA user_version`
 
-- **Status:** Aceita
+- **Status:** Aceita · a versão saiu do `PRAGMA user_version` para a tabela `_schema_version` ([ADR 0026](0026-vercel-e-turso.md))
 - **Data:** 2026-11-30
 
 ## Contexto
