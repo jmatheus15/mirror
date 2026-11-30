@@ -11,7 +11,7 @@ const file = (extra = {}) => ({ format: 'mirror-export', version: 1, habits: [],
 describe('segurança: importação', async () => {
   const app = await startApp();
   const importAs = (token, body, raw) => app.api('POST', '/api/me/import', { token, body, raw });
-  const tasksIn = (userId) => app.db.prepare('SELECT COUNT(*) AS n FROM tasks WHERE user_id = ?').get(userId).n;
+  const tasksIn = async (userId) => (await app.db.get('SELECT COUNT(*) AS n FROM tasks WHERE user_id = ?', [userId])).n;
 
   it('exige token', async () => {
     assert.equal((await importAs(undefined, file())).status, 401);
@@ -22,14 +22,14 @@ describe('segurança: importação', async () => {
     const alice = await app.register();
     await app.api('POST', '/api/tasks', { token: alice.token, body: { title: 'da Alice', effort: 'light' } });
     const exported = (await app.api('GET', '/api/me/export', { token: alice.token })).body;
-    const aliceIds = app.db.prepare('SELECT id FROM tasks WHERE user_id = ?').all(alice.user.id).map((r) => r.id);
+    const aliceIds = (await app.db.all('SELECT id FROM tasks WHERE user_id = ?', [alice.user.id])).map((r) => r.id);
 
     const bob = await app.register();
     assert.equal((await importAs(bob.token, exported)).status, 200);
-    const bobIds = app.db.prepare('SELECT id FROM tasks WHERE user_id = ?').all(bob.user.id).map((r) => r.id);
+    const bobIds = (await app.db.all('SELECT id FROM tasks WHERE user_id = ?', [bob.user.id])).map((r) => r.id);
     assert.equal(bobIds.length, 1);
     assert.ok(!aliceIds.includes(bobIds[0]), 'ids novos');
-    assert.equal(tasksIn(alice.user.id), 1);
+    assert.equal(await tasksIn(alice.user.id), 1);
   });
 
   it('mass assignment: campos extras no arquivo, no hábito ou na tarefa são recusados', async () => {
@@ -42,7 +42,7 @@ describe('segurança: importação', async () => {
     ]) {
       assert.equal((await importAs(token, body)).status, 400, JSON.stringify(body).slice(0, 80));
     }
-    assert.equal(tasksIn(user.id), 0);
+    assert.equal(await tasksIn(user.id), 0);
   });
 
   it('valida cada item e aponta qual falhou', async () => {
@@ -73,8 +73,8 @@ describe('segurança: importação', async () => {
     // Duas tarefas do mesmo hábito no mesmo dia violariam o índice único no banco.
     const res = await importAs(token, file({ habits: [habit], tasks: [task({ habit: 'h' }), task({ habit: 'h' })] }));
     assert.equal(res.status, 400);
-    assert.equal(tasksIn(user.id), 0);
-    assert.equal(app.db.prepare('SELECT COUNT(*) AS n FROM habits WHERE user_id = ?').get(user.id).n, 0);
+    assert.equal(await tasksIn(user.id), 0);
+    assert.equal((await app.db.get('SELECT COUNT(*) AS n FROM habits WHERE user_id = ?', [user.id])).n, 0);
   });
 
   it('SQL injection e XSS nos títulos importados viram texto', async () => {

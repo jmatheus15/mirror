@@ -1,6 +1,6 @@
 # 0004 — SQLite como banco de dados
 
-- **Status:** Aceita · criação do schema complementada pelo [ADR 0015](0015-migracoes-versionadas.md)
+- **Status:** Aceita · criação do schema complementada pelo [ADR 0015](0015-migracoes-versionadas.md); em produção o SQLite é o Turso ([ADR 0026](0026-vercel-e-turso.md))
 - **Data:** 2026-11-30
 
 ## Contexto

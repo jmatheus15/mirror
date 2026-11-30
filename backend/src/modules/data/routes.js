@@ -60,16 +60,16 @@ function validateEach(list, name, schema) {
 }
 
 export function dataRoutes(router, { data, tasks, authLimiter, now }) {
-  router.get('/api/me/export', (ctx) => {
-    const user = ctx.user();
-    const file = data.exportData(user);
+  router.get('/api/me/export', async (ctx) => {
+    const user = await ctx.user();
+    const file = await data.exportData(user);
     const filename = `mirror-${tasks.today(user)}.json`;
     return [200, file, { 'Content-Disposition': `attachment; filename="${filename}"` }];
   });
 
   router.post('/api/me/import', async (ctx) => {
-    const user = ctx.user();
-    authLimiter.hit(`import:${ctx.ip}`); // importação é pesada: mesmo limite do login
+    const user = await ctx.user();
+    await authLimiter.hit(`import:${ctx.ip}`); // importação é pesada: mesmo limite do login
     const file = validate(await ctx.json(IMPORT_LIMIT_BYTES), fileSchema);
     const habits = validateEach(file.habits, 'habits', habitSchema);
     const taskList = validateEach(file.tasks, 'tasks', taskSchema(tasks.today(user), now()));
@@ -85,6 +85,6 @@ export function dataRoutes(router, { data, tasks, authLimiter, now }) {
       habitDays.add(key);
     });
 
-    return [200, { imported: data.importData(user, { habits, tasks: taskList }) }];
+    return [200, { imported: await data.importData(user, { habits, tasks: taskList }) }];
   });
 }

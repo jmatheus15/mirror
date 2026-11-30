@@ -1,6 +1,6 @@
 # 0017 — Deploy como serviço Node atrás de proxy, com HSTS e backup
 
-- **Status:** Aceita
+- **Status:** Substituída pelo [ADR 0026](0026-vercel-e-turso.md) quanto à plataforma; HSTS e IP atrás de proxy continuam valendo
 - **Data:** 2026-11-30
 
 ## Contexto

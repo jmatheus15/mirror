@@ -1,7 +1,7 @@
 import { readJson } from './http/body.js';
 import { ForbiddenError, NotFoundError } from './http/errors.js';
 import { SESSION_COOKIE, readCookie } from './http/cookies.js';
-import { RateLimiter } from './http/rate-limit.js';
+import { DbRateLimiter, RateLimiter } from './http/rate-limit.js';
 import { sendError, sendJson } from './http/respond.js';
 import { Router } from './http/router.js';
 import { serveStatic } from './http/static.js';
@@ -27,7 +27,8 @@ export function createApp({ db, now = Date.now, staticDir, authRateLimit = 10, a
   const habits = createHabitService({ db, now });
   const tasks = createTaskService({ db, now, habits });
   const data = createDataService({ db, now });
-  const authLimiter = new RateLimiter({ limit: authRateLimit, windowMs: FIFTEEN_MINUTES, now });
+  // Login, senha e importação: limite no banco, compartilhado por todas as instâncias (ADR 0026).
+  const authLimiter = new DbRateLimiter({ db, limit: authRateLimit, windowMs: FIFTEEN_MINUTES, now });
   const apiLimiter = new RateLimiter({ limit: apiRateLimit, windowMs: 60 * 1000, now });
 
   const router = new Router();
@@ -48,7 +49,7 @@ export function createApp({ db, now = Date.now, staticDir, authRateLimit = 10, a
       }
 
       const ip = clientIp(req, trustProxy);
-      apiLimiter.hit(`api:${ip}`);
+      await apiLimiter.hit(`api:${ip}`);
       const match = router.match(req.method, url.pathname);
       if (!match) throw new NotFoundError('Rota não encontrada.');
 
@@ -71,7 +72,7 @@ export function clientIp(req, trustProxy) {
     const forwarded = String(req.headers['x-forwarded-for'] ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     if (forwarded.length) return forwarded.at(-1);
   }
-  return req.socket.remoteAddress ?? 'unknown';
+  return req.socket?.remoteAddress ?? 'unknown';
 }
 
 const SAFE_METHODS = new Set(['GET', 'HEAD']);
@@ -96,7 +97,7 @@ function createContext(req, url, params, ip, auth, trustProxy) {
   // Bearer (Postman, outros clientes) tem prioridade; o navegador usa o cookie HttpOnly.
   const token = bearer ?? readCookie(req, SESSION_COOKIE);
   const viaCookie = !bearer && token !== undefined;
-  const secure = req.socket.encrypted === true
+  const secure = req.socket?.encrypted === true
     || (trustProxy && String(req.headers['x-forwarded-proto'] ?? '').split(',')[0].trim() === 'https');
   let user;
   return {
@@ -106,11 +107,10 @@ function createContext(req, url, params, ip, auth, trustProxy) {
     token,
     secure,
     json: (limit) => readJson(req, limit),
-    user: () => {
-      if (user) return user;
+    /** Usuário da sessão (promessa guardada: a mesma requisição só consulta o banco uma vez). */
+    user: () => (user ??= (async () => {
       if (viaCookie && !SAFE_METHODS.has(req.method)) assertSameOrigin(req);
-      user = auth.authenticate(token);
-      return user;
-    },
+      return auth.authenticate(token);
+    })()),
   };
 }

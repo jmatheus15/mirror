@@ -76,10 +76,10 @@ describe('perfil e conta', async () => {
     assert.equal((await app.api('DELETE', '/api/me', { token, body: { password } })).status, 204);
 
     assert.equal((await app.api('GET', '/api/me', { token })).status, 401);
-    const count = (sql) => app.db.prepare(sql).get(user.id).n;
-    assert.equal(count('SELECT COUNT(*) AS n FROM users WHERE id = ?'), 0);
-    assert.equal(count('SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?'), 0);
-    assert.equal(count('SELECT COUNT(*) AS n FROM tasks WHERE user_id = ?'), 0);
+    const count = async (sql) => (await app.db.get(sql, [user.id])).n;
+    assert.equal(await count('SELECT COUNT(*) AS n FROM users WHERE id = ?'), 0);
+    assert.equal(await count('SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?'), 0);
+    assert.equal(await count('SELECT COUNT(*) AS n FROM tasks WHERE user_id = ?'), 0);
 
     // O e-mail fica livre para um cadastro novo.
     const again = await app.api('POST', '/api/auth/register', {

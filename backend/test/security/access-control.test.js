@@ -47,7 +47,7 @@ describe('segurança: autenticação e controle de acesso', async () => {
 
   it('o banco não guarda o token em texto', async () => {
     const { token } = await app.register();
-    const leaked = app.db.prepare('SELECT COUNT(*) AS n FROM sessions WHERE token_hash = ?').get(token).n;
+    const leaked = (await app.db.get('SELECT COUNT(*) AS n FROM sessions WHERE token_hash = ?', [token])).n;
     assert.equal(leaked, 0);
   });
 
@@ -120,7 +120,7 @@ describe('segurança: autenticação e controle de acesso', async () => {
     const remove = await app.api('DELETE', '/api/me', { token, body: { password: 'chute' } });
     assert.equal(change.status, 403);
     assert.equal(remove.status, 403);
-    assert.equal(app.db.prepare('SELECT COUNT(*) AS n FROM users WHERE id = ?').get(user.id).n, 1);
+    assert.equal((await app.db.get('SELECT COUNT(*) AS n FROM users WHERE id = ?', [user.id])).n, 1);
   });
 
   it('excluir a conta de um usuário não afeta os outros', async () => {

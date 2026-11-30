@@ -31,14 +31,15 @@ Combater a procrastinação dando retorno imediato a cada tarefa concluída:
 
 | Camada | Tecnologia |
 |---|---|
-| Servidor | Node.js ≥ 22.13 só com módulos nativos (`node:http`, `node:crypto`) — [ADR 0003](adr/0003-backend-node-nativo.md) |
-| Banco | SQLite (`node:sqlite`) — [ADR 0004](adr/0004-sqlite.md) |
-| Autenticação | Senha com scrypt + token Bearer — [ADR 0006](adr/0006-autenticacao.md) |
+| Servidor | Node.js ≥ 22.13 (`node:http`, `node:crypto`); em produção, função serverless da Vercel — [ADR 0003](adr/0003-backend-node-nativo.md), [ADR 0026](adr/0026-vercel-e-turso.md) |
+| Banco | SQLite: Turso em produção, arquivo local no desenvolvimento (`@libsql/client`) — [ADR 0026](adr/0026-vercel-e-turso.md) |
+| Autenticação | Senha com scrypt; cookie HttpOnly no navegador, token Bearer para clientes de API — [ADR 0006](adr/0006-autenticacao.md), [ADR 0023](adr/0023-sessao-em-cookie-httponly.md) |
 | Front | HTML, CSS próprio e JavaScript (ES modules), Web Components — [ADR 0009](adr/0009-frontend-atomic-design.md) |
-| Fontes | Google Fonts: Inter e JetBrains Mono |
-| Testes | `node:test` (backend e front) + coleção Postman |
+| Fontes | Inter e JetBrains Mono, servidas pelo próprio site — [ADR 0024](adr/0024-fontes-locais-e-pwa.md) |
+| Testes | `node:test` (backend e front), Playwright (E2E) e coleção Postman |
+| Hospedagem | Vercel + Turso — [ADR 0026](adr/0026-vercel-e-turso.md) |
 
-Nenhuma dependência para instalar: não há `npm install`.
+Duas dependências: `@libsql/client` (banco) e `@playwright/test` (só para testes). Rode `npm install` uma vez.
 
 ## 4. Estrutura
 
@@ -179,6 +180,6 @@ SQL injection · XSS armazenado · IDOR · autenticação quebrada · força bru
 
 - Sem recuperação de senha por e-mail ("esqueci minha senha") e sem troca de e-mail: o app ainda não envia e-mails.
 - Dados da v1 (no `localStorage`) não são migrados.
-- O GitHub Pages não serve mais o app: é preciso hospedar o Node.js.
+- Produção na Vercel com banco Turso ([docs/DEPLOY.md](DEPLOY.md)); o GitHub Pages não serve o app.
 - Rate limit em memória: vale para um único processo do servidor.
 - Offline, a interface abre, mas não dá para criar nem concluir tarefas até a conexão voltar.

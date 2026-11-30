@@ -4,6 +4,13 @@ import { weekdayOf } from '../../domain/game.js';
 
 export const MAX_HABITS = 20;
 
+const SQL = {
+  listOwn: 'SELECT id, title, effort, weekdays, created_at AS createdAt FROM habits WHERE user_id = ? ORDER BY created_at, rowid',
+  countOwn: 'SELECT COUNT(*) AS n FROM habits WHERE user_id = ?',
+  findOwn: 'SELECT id, title, effort, weekdays, created_at AS createdAt FROM habits WHERE id = ? AND user_id = ?',
+  insert: 'INSERT INTO habits (id, user_id, title, effort, weekdays, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+};
+
 const toPublic = (row) => ({
   id: row.id,
   title: row.title,
@@ -13,40 +20,36 @@ const toPublic = (row) => ({
 });
 
 export function createHabitService({ db, now }) {
-  const listOwn = db.prepare(
-    'SELECT id, title, effort, weekdays, created_at AS createdAt FROM habits WHERE user_id = ? ORDER BY created_at, rowid',
-  );
-  const countOwn = db.prepare('SELECT COUNT(*) AS n FROM habits WHERE user_id = ?');
-  const findOwn = db.prepare(
-    'SELECT id, title, effort, weekdays, created_at AS createdAt FROM habits WHERE id = ? AND user_id = ?',
-  );
-  const insert = db.prepare(
-    'INSERT INTO habits (id, user_id, title, effort, weekdays, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-  );
-  const remove = db.prepare('DELETE FROM habits WHERE id = ? AND user_id = ?');
-
   return {
-    list(user) {
-      return listOwn.all(user.id).map(toPublic);
+    async list(user) {
+      return (await db.all(SQL.listOwn, [user.id])).map(toPublic);
     },
 
-    create(user, { title, effort, weekdays }) {
-      if (countOwn.get(user.id).n >= MAX_HABITS) throw new ConflictError(`Limite de ${MAX_HABITS} hábitos atingido.`);
+    async create(user, { title, effort, weekdays }) {
+      if ((await db.get(SQL.countOwn, [user.id])).n >= MAX_HABITS) {
+        throw new ConflictError(`Limite de ${MAX_HABITS} hábitos atingido.`);
+      }
       const id = randomUUID();
-      insert.run(id, user.id, title, effort, [...new Set(weekdays)].sort().join(''), now());
-      return toPublic(findOwn.get(id, user.id));
+      await db.run(SQL.insert, [id, user.id, title, effort, [...new Set(weekdays)].sort().join(''), now()]);
+      return toPublic(await db.get(SQL.findOwn, [id, user.id]));
     },
 
-    /** Para de gerar tarefas; as já criadas continuam (habit_id vira NULL). */
-    remove(user, id) {
-      if (!findOwn.get(id, user.id)) throw new NotFoundError('Hábito não encontrado.');
-      remove.run(id, user.id);
+    /**
+     * Para de gerar tarefas; as já criadas continuam, desligadas do hábito. O desligamento é
+     * explícito, sem depender do ON DELETE SET NULL (ADR 0026).
+     */
+    async remove(user, id) {
+      if (!(await db.get(SQL.findOwn, [id, user.id]))) throw new NotFoundError('Hábito não encontrado.');
+      await db.batch([
+        ['UPDATE tasks SET habit_id = NULL WHERE habit_id = ? AND user_id = ?', [id, user.id]],
+        ['DELETE FROM habits WHERE id = ? AND user_id = ?', [id, user.id]],
+      ]);
     },
 
     /** Hábitos que caem no dia da semana de `date`. */
-    dueOn(user, date) {
+    async dueOn(user, date) {
       const weekday = String(weekdayOf(date));
-      return listOwn.all(user.id).filter((habit) => habit.weekdays.includes(weekday));
+      return (await db.all(SQL.listOwn, [user.id])).filter((habit) => habit.weekdays.includes(weekday));
     },
   };
 }

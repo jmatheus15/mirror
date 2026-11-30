@@ -33,7 +33,7 @@ describe('segurança: injeção', async () => {
       assert.equal(res.status, 201);
       assert.equal(res.body.title, title);
     }
-    const count = app.db.prepare('SELECT COUNT(*) AS n FROM tasks').get().n;
+    const count = (await app.db.get('SELECT COUNT(*) AS n FROM tasks', [])).n;
     assert.ok(count >= SQL_PAYLOADS.length, 'tabela tasks continua existindo');
     // Os dados de outro usuário continuam intactos.
     assert.equal((await app.api('GET', '/api/me', { token: victim.token })).status, 200);
@@ -56,7 +56,7 @@ describe('segurança: injeção', async () => {
     }
     const titles = (await app.api('GET', '/api/tasks', { token })).body.tasks.map((t) => t.title);
     assert.deepEqual(titles.sort(), [...SQL_PAYLOADS, ...XSS_PAYLOADS].sort());
-    assert.ok(app.db.prepare('SELECT COUNT(*) AS n FROM habits').get().n > 0, 'tabela habits continua existindo');
+    assert.ok((await app.db.get('SELECT COUNT(*) AS n FROM habits', [])).n > 0, 'tabela habits continua existindo');
   });
 
   it('SQL injection nos filtros de data e período é recusado antes do banco', async () => {
@@ -74,7 +74,7 @@ describe('segurança: injeção', async () => {
     });
     assert.equal(res.status, 201);
     assert.equal(res.body.user.name, SQL_PAYLOADS[1]);
-    assert.ok(app.db.prepare('SELECT COUNT(*) AS n FROM users').get().n >= 2);
+    assert.ok((await app.db.get('SELECT COUNT(*) AS n FROM users', [])).n >= 2);
   });
 
   it('SQL injection e XSS no nome do perfil e no título editado viram texto', async () => {
@@ -88,7 +88,7 @@ describe('segurança: injeção', async () => {
     const { body: task } = await app.api('POST', '/api/tasks', { token, body: { title: 'x', effort: 'light' } });
     const renamed = await app.api('PATCH', `/api/tasks/${task.id}`, { token, body: { title: SQL_PAYLOADS[1] } });
     assert.equal(renamed.body.title, SQL_PAYLOADS[1]);
-    assert.ok(app.db.prepare('SELECT COUNT(*) AS n FROM tasks').get().n > 0, 'tabela tasks continua existindo');
+    assert.ok((await app.db.get('SELECT COUNT(*) AS n FROM tasks', [])).n > 0, 'tabela tasks continua existindo');
   });
 
   it('XSS armazenado: a API devolve o texto cru, como JSON e com nosniff', async () => {

@@ -1,12 +1,14 @@
 # MIRROR — Backend
 
-API REST em Node.js (≥ 22.13) sem dependências: `node:http`, `node:sqlite`, `node:crypto`, `node:test`.
-Decisões: [ADR 0003](../docs/adr/0003-backend-node-nativo.md) a [0008](../docs/adr/0008-mesma-origem.md).
+API REST em Node.js (≥ 22.13) com `node:http`, `node:crypto`, `node:test` e uma dependência: `@libsql/client` (Turso/SQLite).
+Em produção roda como função serverless da Vercel (`api/index.js`) com banco Turso ([ADR 0026](../docs/adr/0026-vercel-e-turso.md)).
+Decisões: [ADR 0003](../docs/adr/0003-backend-node-nativo.md) a [0008](../docs/adr/0008-mesma-origem.md) e [0026](../docs/adr/0026-vercel-e-turso.md).
 
 ## Rodar
 
 ```powershell
-npm start            # http://127.0.0.1:3000 (API + front)
+npm install          # uma vez
+npm start            # http://127.0.0.1:3000 (API + front, SQLite local)
 npm run test:backend # unitários, integração e segurança
 npm run test:security
 npm run backup       # cópia do banco em data/backups/ (mantém as 7 últimas)
@@ -16,9 +18,10 @@ npm run backup       # cópia do banco em data/backups/ (mantém as 7 últimas)
 |---|---|---|
 | `PORT` | `3000` | Porta HTTP |
 | `HOST` | `127.0.0.1` | Interface; `0.0.0.0` expõe na rede |
-| `DB_FILE` | `data/mirror.db` | Arquivo do SQLite |
-| `AUTH_RATE_LIMIT` | `10` | Tentativas de login/cadastro por IP a cada 15 min |
-| `TRUST_PROXY` | `false` | `true` atrás de proxy (Render, Railway…): usa o IP real do `X-Forwarded-For` |
+| `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` | — | Banco Turso (na Vercel, criadas pela integração). Sem elas, usa `DB_FILE` |
+| `DB_FILE` | `data/mirror.db` | Arquivo do SQLite local (`:memory:` nos testes/E2E) |
+| `AUTH_RATE_LIMIT` | `10` | Tentativas de login/cadastro/senha/importação por IP a cada 15 min (contadas no banco) |
+| `TRUST_PROXY` | `false` | Servidor local atrás de proxy: usa o IP real do `X-Forwarded-For` (na Vercel é sempre ligado) |
 | `BACKUP_DIR` / `BACKUP_KEEP` | `data/backups` / `7` | Destino e quantidade de backups |
 
 Deploy: [docs/DEPLOY.md](../docs/DEPLOY.md). Mudanças no banco: adicione uma migração em `src/db/database.js` ([ADR 0015](../docs/adr/0015-migracoes-versionadas.md)).
@@ -65,7 +68,7 @@ src/
   modules/tasks/       CRUD de tarefas
   modules/dashboard/   painel (usa domain/game.js)
   domain/game.js       regras de jogo puras
-  db/database.js       migrações (PRAGMA user_version) e abertura do banco
+  db/database.js       migrações (tabela _schema_version) e abertura do banco (libsql)
   db/backup.js         backup com VACUUM INTO (também é o script do npm run backup)
   security/            senha (scrypt) e tokens
 test/

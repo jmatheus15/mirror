@@ -21,28 +21,28 @@ function parseDate(value, today) {
 }
 
 export function taskRoutes(router, { tasks }) {
-  router.get('/api/tasks', (ctx) => {
-    const user = ctx.user();
+  router.get('/api/tasks', async (ctx) => {
+    const user = await ctx.user();
     const status = ctx.query.get('status') ?? 'all';
     if (!STATUSES.includes(status)) throw new BadRequestError(`status deve ser um de: ${STATUSES.join(', ')}`);
     const today = tasks.today(user);
     const date = ctx.query.has('date') ? parseDate(ctx.query.get('date'), today) : today;
-    return [200, { date, tasks: tasks.list(user, status, date) }];
+    return [200, { date, tasks: await tasks.list(user, status, date) }];
   });
 
   router.post('/api/tasks', async (ctx) => {
-    const user = ctx.user();
-    return [201, tasks.create(user, validate(await ctx.json(), createSchema))];
+    const user = await ctx.user();
+    return [201, await tasks.create(user, validate(await ctx.json(), createSchema))];
   });
 
   router.patch('/api/tasks/:id', async (ctx) => {
-    const user = ctx.user();
+    const user = await ctx.user();
     const changes = requireAtLeastOne(validate(await ctx.json(), updateSchema));
-    return [200, tasks.update(user, ctx.params.id, changes)];
+    return [200, await tasks.update(user, ctx.params.id, changes)];
   });
 
-  router.delete('/api/tasks/:id', (ctx) => {
-    tasks.remove(ctx.user(), ctx.params.id);
+  router.delete('/api/tasks/:id', async (ctx) => {
+    await tasks.remove(await ctx.user(), ctx.params.id);
     return [204];
   });
 }
