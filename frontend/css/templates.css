@@ -1,0 +1,37 @@
+/* Templates: layout das páginas. */
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding-block: var(--space-6);
+}
+
+.dashboard__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* No celular o terminal vem primeiro: criar tarefa é a ação principal. */
+.dashboard__col--main {
+  order: -1;
+}
+
+@media (min-width: 1024px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+  }
+
+  .dashboard__col--main {
+    order: 0;
+  }
+}
+
+.auth-layout {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--space-5);
+}

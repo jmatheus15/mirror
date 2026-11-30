@@ -17,3 +17,4 @@ Cada arquivo registra uma decisão: contexto, decisão, alternativas e consequê
 | [0011](0011-seguranca-e-testes-de-regressao.md) | Testes de regressão e suíte de ataques | Aceita |
 | [0012](0012-postman.md) | Coleção Postman versionada | Aceita |
 | [0013](0013-mudancas-de-comportamento.md) | Mudanças de comportamento | Aceita |
+| [0014](0014-decisoes-da-implementacao.md) | Decisões menores da implementação | Aceita |
