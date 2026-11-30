@@ -2,11 +2,14 @@ import { BadRequestError } from './errors.js';
 
 /**
  * Valida `input` contra `schema` e devolve só os campos conhecidos, já normalizados.
- * Regra por campo: { type: 'string'|'boolean'|'array', required, min, max, trim (padrão true),
- * pattern, enum, check: (v) => boolean, message }.
+ * Regra por campo: { type: 'string'|'boolean'|'number'|'array'|'object', required, nullable, min, max,
+ * trim (padrão true), pattern, enum, check: (v) => boolean, message }.
  * Campos fora do schema são rejeitados (proteção contra mass assignment).
  */
 export function validate(input, schema) {
+  if (input === null || typeof input !== 'object' || Array.isArray(input)) {
+    throw new BadRequestError('Esperado um objeto JSON.');
+  }
   const unknown = Object.keys(input).filter((key) => !Object.hasOwn(schema, key));
   if (unknown.length) throw new BadRequestError('Campos não permitidos.', { fields: unknown });
 
@@ -18,7 +21,11 @@ export function validate(input, schema) {
       if (rule.required) errors[key] = 'obrigatório';
       continue;
     }
-    const actualType = Array.isArray(value) ? 'array' : typeof value;
+    if (value === null && rule.nullable) {
+      output[key] = null;
+      continue;
+    }
+    const actualType = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
     if (actualType !== rule.type) {
       errors[key] = `deve ser ${rule.type}`;
       continue;

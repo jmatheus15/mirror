@@ -4,7 +4,7 @@ import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { MIGRATIONS, migrate, openDatabase, schemaVersion } from '../../src/db/database.js';
+import { MIGRATIONS, migrate, openDatabase, schemaVersion, transaction } from '../../src/db/database.js';
 import { backupDatabase } from '../../src/db/backup.js';
 
 const tempDir = () => mkdtempSync(path.join(tmpdir(), 'mirror-'));
@@ -76,6 +76,18 @@ describe('migrações', () => {
     assert.throws(() => migrate(db, broken), new RegExp(`Migração ${MIGRATIONS.length + 1} falhou`));
     assert.equal(schemaVersion(db), MIGRATIONS.length);
     assert.ok(!tables(db).includes('parcial'));
+  });
+
+  it('transaction desfaz tudo se algo falhar no meio', () => {
+    const db = openDatabase();
+    const insert = () => db.exec("INSERT INTO users (name, email, password_hash, timezone, created_at) VALUES ('T', 't@t.com', 'x', 'UTC', 1)");
+    assert.throws(() => transaction(db, () => {
+      insert();
+      insert(); // e-mail repetido: UNIQUE falha
+    }), /UNIQUE/);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 0);
+    assert.equal(transaction(db, () => { insert(); return 'ok'; }), 'ok');
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1);
   });
 
   it('recusa banco mais novo que o código', () => {

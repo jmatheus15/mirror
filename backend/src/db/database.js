@@ -66,6 +66,19 @@ export const MIGRATIONS = Object.freeze([
 
 export const schemaVersion = (db) => db.prepare('PRAGMA user_version').get().user_version;
 
+/** Tudo ou nada: se `work` lançar erro, nada do que ele escreveu fica no banco. */
+export function transaction(db, work) {
+  db.exec('BEGIN');
+  try {
+    const result = work();
+    db.exec('COMMIT');
+    return result;
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
 /** Aplica as migrações pendentes, cada uma numa transação. Devolve a versão final. */
 export function migrate(db, migrations = MIGRATIONS) {
   const current = schemaVersion(db);
@@ -73,13 +86,12 @@ export function migrate(db, migrations = MIGRATIONS) {
     throw new Error(`Banco na versão ${current}, mas o código só conhece até a ${migrations.length}. Atualize o código.`);
   }
   for (let version = current + 1; version <= migrations.length; version += 1) {
-    db.exec('BEGIN');
     try {
-      db.exec(migrations[version - 1]);
-      db.exec(`PRAGMA user_version = ${version}`);
-      db.exec('COMMIT');
+      transaction(db, () => {
+        db.exec(migrations[version - 1]);
+        db.exec(`PRAGMA user_version = ${version}`);
+      });
     } catch (error) {
-      db.exec('ROLLBACK');
       throw new Error(`Migração ${version} falhou: ${error.message}`, { cause: error });
     }
   }

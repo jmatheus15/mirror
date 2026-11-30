@@ -29,6 +29,14 @@ describe('validate', () => {
     assert.throws(() => validate({ days: [] }, arraySchema), BadRequestError);
   });
 
+  it('nullable aceita null só onde a regra permite; entrada que não é objeto é 400', () => {
+    const s = { at: { type: 'number', required: true, nullable: true }, n: { type: 'number' } };
+    assert.deepEqual(validate({ at: null }, s), { at: null });
+    assert.deepEqual(validate({ at: 5, n: 1 }, s), { at: 5, n: 1 });
+    assert.throws(() => validate({ at: null, n: null }, s), BadRequestError);
+    for (const bad of [null, 5, 'x', [1]]) assert.throws(() => validate(bad, s), BadRequestError);
+  });
+
   it('rejeita tipo, tamanho e enum inválidos', () => {
     assert.throws(() => validate({ title: 5, effort: 'light' }, schema), BadRequestError);
     assert.throws(() => validate({ title: '123456', effort: 'light' }, schema), BadRequestError);

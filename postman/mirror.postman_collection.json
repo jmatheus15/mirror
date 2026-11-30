@@ -342,6 +342,61 @@
       ]
     },
     {
+      "name": "Dados",
+      "item": [
+        {
+          "name": "Exportar dados",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/me/export"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('JSON como anexo, com tarefas e sem senha', () => {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');",
+            "  const file = pm.response.json();",
+            "  pm.expect(file.format).to.eql('mirror-export');",
+            "  pm.expect(file.tasks.length).to.be.at.least(1);",
+            "  pm.expect(pm.response.text()).to.not.include('password');",
+            "  pm.collectionVariables.set('exportFile', pm.response.text());",
+            "});"
+          ] } }]
+        },
+        {
+          "name": "Importar em conta com dados → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/api/me/import",
+            "body": { "mode": "raw", "raw": "{{exportFile}}" }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('409: importação só em conta vazia', () => pm.response.to.have.status(409));"
+          ] } }]
+        },
+        {
+          "name": "Conquistas com dica",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/dashboard"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('11 conquistas, cada uma com dica, e maior streak', () => {",
+            "  const d = pm.response.json();",
+            "  pm.expect(d.achievements).to.have.lengthOf(11);",
+            "  d.achievements.forEach(a => pm.expect(a.hint).to.be.a('string').and.not.empty);",
+            "  pm.expect(d.bestStreak).to.be.a('number');",
+            "});"
+          ] } }]
+        }
+      ]
+    },
+    {
       "name": "Segurança",
       "item": [
         {

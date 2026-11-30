@@ -24,3 +24,5 @@ Cada arquivo registra uma decisão: contexto, decisão, alternativas e consequê
 | [0018](0018-perfil-conta-e-edicao.md) | Perfil, conta e edição de tarefas | Aceita |
 | [0019](0019-historico.md) | Histórico de dias anteriores | Aceita |
 | [0020](0020-habitos.md) | Hábitos (tarefas recorrentes) | Aceita |
+| [0021](0021-exportar-importar.md) | Exportar e importar dados (JSON) | Aceita |
+| [0022](0022-conquistas.md) | Mais conquistas, com dica e maior sequência | Aceita |
