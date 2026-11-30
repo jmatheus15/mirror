@@ -8,7 +8,7 @@ export class HabitsTemplate extends BaseElement {
 
   template() {
     return html`
-      <main class="container habits">
+      <main class="container habits" tabindex="-1">
         <mr-habit-form></mr-habit-form>
         <mr-habit-list></mr-habit-list>
       </main>`;

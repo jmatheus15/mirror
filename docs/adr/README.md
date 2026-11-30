@@ -27,3 +27,4 @@ Cada arquivo registra uma decisão: contexto, decisão, alternativas e consequê
 | [0021](0021-exportar-importar.md) | Exportar e importar dados (JSON) | Aceita |
 | [0022](0022-conquistas.md) | Mais conquistas, com dica e maior sequência | Aceita |
 | [0023](0023-sessao-em-cookie-httponly.md) | Sessão do navegador em cookie HttpOnly + CSRF | Aceita |
+| [0024](0024-fontes-locais-e-pwa.md) | Fontes locais e PWA | Aceita |

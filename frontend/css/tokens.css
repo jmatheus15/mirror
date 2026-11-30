@@ -1,4 +1,22 @@
 /* Tokens: única fonte de cores, fontes e espaços (DRY). Paleta da versão original. */
+
+/* Fontes locais e variáveis (um arquivo cobre os pesos 400–700), subconjunto latino (ADR 0024). */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/inter-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-latin.woff2') format('woff2');
+}
+
 :root {
   --bg: #090A0F;
   --bg-deep: #020617;
@@ -13,7 +31,7 @@
   --text-label: #CBD5E1;
   --muted: #94A3B8;
   --dim: #7C8BA1;
-  --faint: #475569;
+  --faint: #64748B; /* só ícones, bordas e enfeites: contraste ≥ 3:1. Texto usa --dim (≥ 4,5:1). */
 
   --blue: #00A3FF;
   --blue-soft: #7DD3FC;
