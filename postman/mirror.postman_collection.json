@@ -1,9 +1,10 @@
 {
   "info": {
     "name": "MIRROR API",
-    "description": "API do MIRROR. Rode a coleção inteira, em ordem, pelo Collection Runner: cada requisição tem testes e salva token/taskId para as próximas. Suba o servidor antes com `npm start`.",
+    "description": "API do MIRROR. Rode a coleção inteira, em ordem, pelo Collection Runner: cada requisição tem testes e salva token/taskId para as próximas. Suba o servidor antes com `npm start`. A coleção usa o token Bearer; o cookie de sessão do navegador fica desligado aqui (protocolProfileBehavior.disableCookies) para os testes de 'sem token' fazerem sentido.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "protocolProfileBehavior": { "disableCookies": true },
   "variable": [
     { "key": "baseUrl", "value": "http://127.0.0.1:3000" },
     { "key": "email", "value": "" },
@@ -61,6 +62,13 @@
             "pm.test('200 e novo token', () => {",
             "  pm.response.to.have.status(200);",
             "  pm.collectionVariables.set('token', pm.response.json().token);",
+            "});",
+            "pm.test('cookie de sessão HttpOnly, SameSite=Strict, só em /api', () => {",
+            "  const cookie = pm.response.headers.get('Set-Cookie');",
+            "  pm.expect(cookie).to.include('mirror_session=');",
+            "  pm.expect(cookie).to.include('HttpOnly');",
+            "  pm.expect(cookie).to.include('SameSite=Strict');",
+            "  pm.expect(cookie).to.include('Path=/api');",
             "});"
           ] } }]
         },

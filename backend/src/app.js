@@ -1,5 +1,6 @@
 import { readJson } from './http/body.js';
-import { NotFoundError } from './http/errors.js';
+import { ForbiddenError, NotFoundError } from './http/errors.js';
+import { SESSION_COOKIE, readCookie } from './http/cookies.js';
 import { RateLimiter } from './http/rate-limit.js';
 import { sendError, sendJson } from './http/respond.js';
 import { Router } from './http/router.js';
@@ -51,7 +52,8 @@ export function createApp({ db, now = Date.now, staticDir, authRateLimit = 10, a
       const match = router.match(req.method, url.pathname);
       if (!match) throw new NotFoundError('Rota não encontrada.');
 
-      const [status, body, headers] = await match.handler(createContext(req, url, match.params, ip, auth));
+      const ctx = createContext(req, url, match.params, ip, auth, trustProxy);
+      const [status, body, headers] = await match.handler(ctx);
       sendJson(res, status, body, headers);
     } catch (error) {
       sendError(res, error);
@@ -72,15 +74,43 @@ export function clientIp(req, trustProxy) {
   return req.socket.remoteAddress ?? 'unknown';
 }
 
-function createContext(req, url, params, ip, auth) {
-  const token = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? '')?.[1];
+const SAFE_METHODS = new Set(['GET', 'HEAD']);
+
+/**
+ * CSRF (ADR 0023): com sessão por cookie, toda escrita precisa vir de uma página do próprio site.
+ * Navegadores enviam Origin em POST/PATCH/PUT/DELETE; sem ele, ou de outro site, é recusado.
+ */
+function assertSameOrigin(req) {
+  const origin = req.headers.origin;
+  let host;
+  try {
+    host = origin && new URL(origin).host;
+  } catch {
+    host = undefined;
+  }
+  if (!host || host !== req.headers.host) throw new ForbiddenError('Origem da requisição não permitida.');
+}
+
+function createContext(req, url, params, ip, auth, trustProxy) {
+  const bearer = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? '')?.[1];
+  // Bearer (Postman, outros clientes) tem prioridade; o navegador usa o cookie HttpOnly.
+  const token = bearer ?? readCookie(req, SESSION_COOKIE);
+  const viaCookie = !bearer && token !== undefined;
+  const secure = req.socket.encrypted === true
+    || (trustProxy && String(req.headers['x-forwarded-proto'] ?? '').split(',')[0].trim() === 'https');
   let user;
   return {
     params,
     query: url.searchParams,
     ip,
     token,
+    secure,
     json: (limit) => readJson(req, limit),
-    user: () => (user ??= auth.authenticate(token)),
+    user: () => {
+      if (user) return user;
+      if (viaCookie && !SAFE_METHODS.has(req.method)) assertSameOrigin(req);
+      user = auth.authenticate(token);
+      return user;
+    },
   };
 }

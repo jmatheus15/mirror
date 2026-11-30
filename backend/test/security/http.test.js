@@ -35,6 +35,8 @@ describe('segurança: HTTP', async () => {
         assert.equal(res.headers.get(name), value, `${name} em ${path}`);
       }
       assert.match(res.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+      // Nenhum host externo: fontes e estilos só do próprio site (ADR 0024).
+      assert.doesNotMatch(res.headers.get('content-security-policy'), /https?:|data:/);
       assert.equal(res.headers.get('x-powered-by'), null);
     }
   });

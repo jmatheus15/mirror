@@ -25,7 +25,7 @@ Deploy: [docs/DEPLOY.md](../docs/DEPLOY.md). Mudanças no banco: adicione uma mi
 
 ## Endpoints
 
-Todas as respostas são JSON. Rotas com 🔒 exigem `Authorization: Bearer <token>`. POST/PATCH exigem `Content-Type: application/json` e corpo ≤ 10 KB. Campos não listados são recusados (400).
+Todas as respostas são JSON. Rotas com 🔒 exigem sessão: o cookie `mirror_session` (HttpOnly, definido no login/cadastro, usado pelo navegador) ou `Authorization: Bearer <token>` (Postman e outros clientes). Com cookie, toda escrita exige `Origin` do próprio site (CSRF, [ADR 0023](../docs/adr/0023-sessao-em-cookie-httponly.md)). POST/PATCH exigem `Content-Type: application/json` e corpo ≤ 10 KB. Campos não listados são recusados (400).
 
 | Método | Rota | Corpo | Resposta |
 |---|---|---|---|
