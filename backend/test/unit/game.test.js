@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addDays, buildDashboard, buildHistory, cycleStatus, dateInTimeZone, dayMetrics, earnedXp, isQuick,
-  isValidDate, isValidTimeZone, levelFromXp, streak, week, QUICK_WINDOW_MS,
+  isValidDate, isValidTimeZone, levelFromXp, longestStreak, streak, week, QUICK_WINDOW_MS,
 } from '../../src/domain/game.js';
 
 const done = (effort, date, extra = {}) => ({ effort, date, completedAt: 1, quick: false, deletedAt: null, ...extra });
@@ -147,10 +147,35 @@ describe('painel derivado das tarefas', () => {
     assert.deepEqual(buildHistory([], today, 30).summary, { activeDays: 0, successDays: 0, averageFocus: 0, xp: 0 });
   });
 
-  it('conquistas', () => {
-    const tasks = Array.from({ length: 10 }, () => done('heavy', today));
+  it('conquistas: 11, cada uma com dica', () => {
+    const tasks = Array.from({ length: 10 }, () => done('heavy', today, { quick: true }));
     const d = buildDashboard(tasks, today);
     const unlocked = Object.fromEntries(d.achievements.map((a) => [a.code, a.unlocked]));
-    assert.deepEqual(unlocked, { '01': true, '02': false, '03': true, '04': false });
+    assert.deepEqual(unlocked, {
+      '01': true, '02': false, '03': true, '04': false, '05': false, '06': true,
+      '07': true, '08': false, '09': false, '10': false, '11': false,
+    }); // 10 × 100 XP = 1000 XP → nível 4 (o 5 exige 1500)
+    assert.ok(d.achievements.every((a) => a.hint.length > 0));
+  });
+
+  it('RITUAL conta só tarefas concluídas que vieram de hábito', () => {
+    const tasks = Array.from({ length: 30 }, () => done('light', today, { habitId: 'h1' }));
+    const ritual = (list) => buildDashboard(list, today).achievements.find((a) => a.code === '08').unlocked;
+    assert.equal(ritual(tasks), true);
+    assert.equal(ritual(tasks.map((t) => ({ ...t, habitId: null }))), false);
+  });
+
+  it('maior streak de todos os tempos', () => {
+    const dates = new Set(['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-10', '2026-11-29', '2026-11-30']);
+    assert.equal(longestStreak(dates), 3);
+    assert.equal(longestStreak(new Set()), 0);
+  });
+
+  it('regressão: conquista de sequência não some quando o streak atual quebra', () => {
+    const tasks = ['2026-11-20', '2026-11-21', '2026-11-22'].map((date) => done('light', date));
+    const d = buildDashboard(tasks, today);
+    assert.equal(d.streak, 0);
+    assert.equal(d.bestStreak, 3);
+    assert.equal(d.achievements.find((a) => a.code === '02').unlocked, true);
   });
 });

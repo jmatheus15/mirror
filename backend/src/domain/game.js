@@ -97,6 +97,18 @@ export function streak(successDates, today) {
   return count;
 }
 
+/** A maior sequência de dias de sucesso já feita (não se perde quando o streak atual quebra). */
+export function longestStreak(successDates) {
+  let best = 0;
+  for (const date of successDates) {
+    if (successDates.has(addDays(date, -1))) continue; // só conta a partir do início de cada sequência
+    let length = 1;
+    while (successDates.has(addDays(date, length))) length += 1;
+    best = Math.max(best, length);
+  }
+  return best;
+}
+
 /** success = tudo feito · failed = dia passado com pendência · pending = hoje em aberto · empty = sem tarefas */
 export function dayStatus(date, tasks, today) {
   if (isSuccessDay(tasks)) return 'success';
@@ -134,11 +146,22 @@ export function cycleStatus({ total, completed }) {
   return completed ? 'active' : 'started';
 }
 
+/**
+ * Conquistas (ADR 0022). `hint` diz como desbloquear; as de sequência usam a maior já feita,
+ * para a conquista não sumir quando o streak atual quebra.
+ */
 export const ACHIEVEMENTS = Object.freeze([
-  { code: '01', name: 'PRIMEIRO PASSO', rule: (s) => s.completedTotal >= 1 },
-  { code: '02', name: 'CONSISTÊNCIA', rule: (s) => s.streak >= 3 },
-  { code: '03', name: 'FOCO', rule: (s) => s.completedTotal >= 10 },
-  { code: '04', name: 'EVOLUÇÃO', rule: (s) => s.level >= 5 },
+  { code: '01', name: 'PRIMEIRO PASSO', hint: 'Conclua 1 tarefa', rule: (s) => s.completedTotal >= 1 },
+  { code: '02', name: 'CONSISTÊNCIA', hint: '3 dias de sucesso seguidos', rule: (s) => s.bestStreak >= 3 },
+  { code: '03', name: 'FOCO', hint: 'Conclua 10 tarefas', rule: (s) => s.completedTotal >= 10 },
+  { code: '04', name: 'EVOLUÇÃO', hint: 'Chegue ao nível 5', rule: (s) => s.level >= 5 },
+  { code: '05', name: 'MARATONA', hint: '7 dias de sucesso seguidos', rule: (s) => s.bestStreak >= 7 },
+  { code: '06', name: 'RELÂMPAGO', hint: '10 ações rápidas (QUICK)', rule: (s) => s.quickActions >= 10 },
+  { code: '07', name: 'PESO PESADO', hint: 'Conclua 10 tarefas pesadas', rule: (s) => s.heavyDone >= 10 },
+  { code: '08', name: 'RITUAL', hint: 'Conclua 30 tarefas de hábitos', rule: (s) => s.habitDone >= 30 },
+  { code: '09', name: 'INABALÁVEL', hint: '30 dias de sucesso seguidos', rule: (s) => s.bestStreak >= 30 },
+  { code: '10', name: 'CENTURIÃO', hint: 'Conclua 100 tarefas', rule: (s) => s.completedTotal >= 100 },
+  { code: '11', name: 'MESTRE', hint: 'Chegue ao nível 10', rule: (s) => s.level >= 10 },
 ]);
 
 // ---------- Painel ----------
@@ -156,8 +179,16 @@ export function buildDashboard(allTasks, today) {
   const progress = { totalXp, ...levelFromXp(totalXp) };
   const todayMetrics = dayMetrics(byDate.get(today) ?? []);
   const currentStreak = streak(successDates, today);
-  const completedTotal = tasks.filter(isCompleted).length;
-  const facts = { completedTotal, streak: currentStreak, level: progress.level };
+  const done = tasks.filter(isCompleted);
+  const quickActions = done.filter((t) => t.quick).length;
+  const facts = {
+    completedTotal: done.length,
+    bestStreak: longestStreak(successDates),
+    level: progress.level,
+    quickActions,
+    heavyDone: done.filter((t) => t.effort === 'heavy').length,
+    habitDone: done.filter((t) => t.habitId != null).length,
+  };
 
   return {
     date: today,
@@ -166,9 +197,10 @@ export function buildDashboard(allTasks, today) {
     progress,
     streak: currentStreak,
     week: week(today, byDate),
-    achievements: ACHIEVEMENTS.map(({ code, name, rule }) => ({ code, name, unlocked: rule(facts) })),
+    bestStreak: facts.bestStreak,
+    achievements: ACHIEVEMENTS.map(({ code, name, hint, rule }) => ({ code, name, hint, unlocked: rule(facts) })),
     statistics: {
-      quickActions: tasks.filter((t) => isCompleted(t) && t.quick).length,
+      quickActions,
       goalsReached: successDates.size,
       abandoned: allTasks.filter((t) => t.deletedAt != null && !isCompleted(t)).length,
     },

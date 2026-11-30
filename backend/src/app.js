@@ -12,6 +12,8 @@ import { dashboardRoutes } from './modules/dashboard/routes.js';
 import { historyRoutes } from './modules/history/routes.js';
 import { createHabitService } from './modules/habits/service.js';
 import { habitRoutes } from './modules/habits/routes.js';
+import { createDataService } from './modules/data/service.js';
+import { dataRoutes } from './modules/data/routes.js';
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
@@ -23,6 +25,7 @@ export function createApp({ db, now = Date.now, staticDir, authRateLimit = 10, a
   const auth = createAuthService({ db, now });
   const habits = createHabitService({ db, now });
   const tasks = createTaskService({ db, now, habits });
+  const data = createDataService({ db, now });
   const authLimiter = new RateLimiter({ limit: authRateLimit, windowMs: FIFTEEN_MINUTES, now });
   const apiLimiter = new RateLimiter({ limit: apiRateLimit, windowMs: 60 * 1000, now });
 
@@ -33,6 +36,7 @@ export function createApp({ db, now = Date.now, staticDir, authRateLimit = 10, a
   dashboardRoutes(router, { tasks });
   historyRoutes(router, { tasks });
   habitRoutes(router, { habits });
+  dataRoutes(router, { data, tasks, authLimiter, now });
 
   return async function handle(req, res) {
     try {
@@ -47,8 +51,8 @@ export function createApp({ db, now = Date.now, staticDir, authRateLimit = 10, a
       const match = router.match(req.method, url.pathname);
       if (!match) throw new NotFoundError('Rota não encontrada.');
 
-      const [status, body] = await match.handler(createContext(req, url, match.params, ip, auth));
-      sendJson(res, status, body);
+      const [status, body, headers] = await match.handler(createContext(req, url, match.params, ip, auth));
+      sendJson(res, status, body, headers);
     } catch (error) {
       sendError(res, error);
     }
@@ -76,7 +80,7 @@ function createContext(req, url, params, ip, auth) {
     query: url.searchParams,
     ip,
     token,
-    json: () => readJson(req),
+    json: (limit) => readJson(req, limit),
     user: () => (user ??= auth.authenticate(token)),
   };
 }
