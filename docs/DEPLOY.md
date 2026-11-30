@@ -2,12 +2,14 @@
 
 O MIRROR roda na **Vercel**: o front é servido como arquivos estáticos (`frontend/`) e a API é uma função serverless (`api/index.js`). O banco é o **Turso** (SQLite na nuvem), criado pela integração da Vercel. Decisões em [ADR 0026](adr/0026-vercel-e-turso.md).
 
+**No ar:** https://mirror-lovat-psi.vercel.app (produção, publicada a cada merge na `main`).
+
 ## Primeira vez
 
 1. **Importar o projeto:** em vercel.com, **Add New… → Project**, escolha o repositório `mirror` do GitHub.
    - Framework Preset: **Other**.
    - Não precisa mudar nada: o `vercel.json` já define o diretório (`frontend`), a instalação e as rotas.
-2. **Criar o banco:** no projeto, **Storage → Create Database → Turso**, aceite os termos e conecte o banco ao projeto (Production e Preview). A integração cria as variáveis `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN`.
+2. **Criar o banco:** no projeto, **Storage → Create Database → Turso**, aceite os termos e conecte o banco ao projeto (Production e Preview). Em **Custom Environment Variable Prefix** troque o padrão `STORAGE` por **`TURSO`**: a integração cria as variáveis `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN`.
 3. **Publicar de novo** (Deployments → Redeploy), para a função enxergar as variáveis.
 4. Confira `https://<seu-projeto>.vercel.app/api/health` → `{"status":"ok"}`.
 

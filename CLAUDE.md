@@ -7,7 +7,7 @@ Plano em [docs/PLANO.md](docs/PLANO.md). Decisões em [docs/adr/](docs/adr/READM
 
 - **Backend:** Node.js ≥ 22.13 com módulos nativos (`node:http`, `node:crypto`, `node:test`). Única dependência de runtime: `@libsql/client` (Turso). ([ADR 0003](docs/adr/0003-backend-node-nativo.md), [ADR 0026](docs/adr/0026-vercel-e-turso.md))
 - **Banco:** SQLite. Produção: Turso (`TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN`). Local: `data/mirror.db`. Testes: `:memory:`. Todo acesso é assíncrono (`db.get/all/run/batch`). ([ADR 0026](docs/adr/0026-vercel-e-turso.md))
-- **Produção:** Vercel. Front estático de `frontend/`; API na função `api/index.js`; `main` publica sozinha. ([docs/DEPLOY.md](docs/DEPLOY.md))
+- **Produção:** Vercel, em https://mirror-lovat-psi.vercel.app. Front estático de `frontend/`; API na função `api/index.js`; `main` publica sozinha. ([docs/DEPLOY.md](docs/DEPLOY.md))
 - **Frontend:** HTML + CSS próprio + JavaScript (ES modules), sem build. Atomic Design com Web Components. ([ADR 0009](docs/adr/0009-frontend-atomic-design.md))
 - **API:** REST/JSON em `/api/*`. O navegador usa o cookie HttpOnly `mirror_session` (escritas exigem `Origin` do próprio site); clientes de API usam `Authorization: Bearer <token>`. O backend também serve o front (mesma origem). ([ADR 0008](docs/adr/0008-mesma-origem.md), [ADR 0023](docs/adr/0023-sessao-em-cookie-httponly.md))
 
