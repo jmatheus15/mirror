@@ -21,13 +21,15 @@ Planejamento do teste feito por integrantes de outros grupos, **sem ajuda do nos
 
 ## 1. Roteiro de entrevista
 
-| # | Quando | Pergunta | O que queremos entender |
+Objetivo: compreender **necessidades** (o problema que a pessoa tem hoje), **expectativas** (o que ela espera da solução) e **percepções** (o que achou depois de usar).
+
+| # | Quando | Pergunta | Entende |
 |---|---|---|---|
-| 1 | Antes | Como você organiza as tarefas do seu dia hoje? O que mais atrapalha você a cumprir o que planejou? | Necessidade |
-| 2 | Antes | Um app que transforma tarefas em pontos (XP), níveis e sequência de dias: o que você espera dele? | Expectativa |
-| 3 | Depois | O que o painel mostrou sobre o seu dia? O que ficou claro e o que ficou confuso? | Percepção e clareza |
-| 4 | Depois | Ganhar XP, subir de nível e manter a sequência faria você cumprir mais tarefas, ou parece distração? Por quê? | Motivação (a proposta do produto) |
-| 5 | Depois | Você usaria o MIRROR no dia a dia? O que precisaria mudar para isso acontecer? | Intenção de uso e melhorias |
+| 1 | Antes do teste | Como você organiza as tarefas do seu dia hoje? O que mais atrapalha você a cumprir o que planejou? | Necessidade |
+| 2 | Antes do teste | Um app que transforma tarefas em pontos (XP), níveis e sequência de dias: o que você espera dele? | Expectativa |
+| 3 | Depois do teste | O que o painel mostrou sobre o seu dia? O que ficou claro e o que ficou confuso? | Percepção |
+| 4 | Depois do teste | Ganhar XP, subir de nível e manter a sequência faria você cumprir mais tarefas, ou parece distração? Por quê? | Percepção |
+| 5 | Depois do teste | O MIRROR atendeu ao que você esperava? Você usaria no dia a dia? O que precisaria mudar? | Expectativa (compare com a 2) |
 
 Anote as respostas com as palavras da pessoa.
 
@@ -35,13 +37,13 @@ Anote as respostas com as palavras da pessoa.
 
 Leia cada tarefa exatamente como está escrita, uma de cada vez, sem dizer onde clicar.
 
-| # | Tarefa (como é lida) | Objetivo | Sucesso quando | Tempo-alvo |
-|---|---|---|---|---|
-| 1 | Crie sua conta e entre no painel. | Primeiro acesso sem ajuda | O painel abre com o nome da pessoa no topo | 2 min |
-| 2 | Registre 3 tarefas para hoje, uma de cada dificuldade. Depois conclua a leve e a pesada. | Entender o ciclo tarefa → XP | 2 concluídas, 1 pendente, e a pessoa diz quanto XP ganhou | 4 min |
-| 3 | Crie um hábito que se repita só de segunda a sexta. | Usar o módulo de hábitos | O hábito aparece na lista como "DIAS ÚTEIS" | 3 min |
-| 4 | Descubra quantas tarefas você concluiu hoje e qual foi o seu foco do dia, em porcentagem. | Ler o histórico | A resposta bate com os números da tela | 2 min |
-| 5 | Troque o seu nome e baixe uma cópia dos seus dados. | Achar o perfil | Nome novo no topo e arquivo `.json` salvo | 3 min |
+| # | Módulo | Tarefa (como é lida) | Objetivo | Critério de sucesso | Tempo-alvo |
+|---|---|---|---|---|---|
+| 1 | Cadastro | Crie sua conta e entre no painel. | Ver se o primeiro acesso é simples, sem ajuda | O painel abre com o nome da pessoa no topo | até 2 min |
+| 2 | Tarefas e XP | Registre 3 tarefas para hoje, uma de cada dificuldade. Depois conclua a leve e a pesada. | Ver se a pessoa entende o ciclo tarefa → XP | 2 concluídas, 1 pendente, e a pessoa diz que ganhou 120 XP | até 4 min |
+| 3 | Hábitos | Crie um hábito que se repita só de segunda a sexta. | Ver se a pessoa encontra os hábitos e escolhe os dias | O hábito aparece na lista como "DIAS ÚTEIS" | até 3 min |
+| 4 | Histórico | Descubra quantas tarefas você concluiu hoje e qual foi o seu foco do dia, em porcentagem. | Ver se a pessoa lê os números do dia | A resposta bate com os números da tela | até 2 min |
+| 5 | Perfil | Troque o seu nome e baixe uma cópia dos seus dados. | Ver se a pessoa encontra as configurações da conta | Nome novo no topo e arquivo `.json` salvo | até 3 min |
 
 Notas para o observador (não ler para o avaliador):
 - **Tarefa 2:** o XP esperado é **120**: 10 (leve) + 50 (pesada), em dobro porque foram concluídas em menos de 1 hora depois de criadas. Anote se a pessoa percebeu o dobro.
