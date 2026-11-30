@@ -36,7 +36,7 @@ Data: 2026-11-30 · Decisões detalhadas em [`docs/adr/`](adr/README.md).
 | Deploy | [docs/DEPLOY.md](DEPLOY.md), `TRUST_PROXY`, HSTS, desligamento limpo | [0017](adr/0017-deploy-atras-de-proxy.md) |
 | Backup | `npm run backup` (`VACUUM INTO`, mantém 7) | [0017](adr/0017-deploy-atras-de-proxy.md) |
 
-## 2.2 Evolução — Fase 2: produto (em andamento)
+## 2.2 Evolução — Fase 2: produto (concluída)
 
 | Item | Situação | ADR |
 |---|---|---|
@@ -44,8 +44,8 @@ Data: 2026-11-30 · Decisões detalhadas em [`docs/adr/`](adr/README.md).
 | Editar o título da tarefa | ✅ Feito | [0018](adr/0018-perfil-conta-e-edicao.md) |
 | Histórico de dias anteriores e gráfico | ✅ Feito | [0019](adr/0019-historico.md) |
 | Hábitos (tarefas recorrentes) | ✅ Feito | [0020](adr/0020-habitos.md) |
-| Exportar/importar dados (JSON) | Pendente | — |
-| Mais conquistas | Pendente | — |
+| Exportar/importar dados (JSON) | ✅ Feito | [0021](adr/0021-exportar-importar.md) |
+| Mais conquistas | ✅ Feito | [0022](adr/0022-conquistas.md) |
 
 Fase 3 (maturidade): E2E, cookie HttpOnly, PWA, fontes locais, acessibilidade.
 

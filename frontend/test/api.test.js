@@ -118,6 +118,15 @@ describe('cliente da API', () => {
     ]);
   });
 
+  it('exportar e importar usam as rotas certas', async () => {
+    const { fn, calls } = fakeFetch([{ body: { format: 'mirror-export' } }, { body: { imported: {} } }]);
+    const api = createApi({ fetchFn: fn, storage: memoryStorage() });
+    assert.deepEqual(await api.exportData(), { format: 'mirror-export' });
+    await api.importData({ format: 'mirror-export', habits: [], tasks: [] });
+    assert.deepEqual(calls.map((c) => [c.method, c.url]), [['GET', '/api/me/export'], ['POST', '/api/me/import']]);
+    assert.deepEqual(JSON.parse(calls[1].body), { format: 'mirror-export', habits: [], tasks: [] });
+  });
+
   it('logout apaga o token mesmo se a API falhar', async () => {
     const storage = memoryStorage();
     storage.setItem('mirror.token', 'abc');
