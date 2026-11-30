@@ -3,7 +3,7 @@ import { ConflictError, NotFoundError } from '../../http/errors.js';
 import { EFFORTS, dateInTimeZone, earnedXp, isQuick } from '../../domain/game.js';
 
 const COLUMNS = `id, title, effort, date, created_at AS createdAt, completed_at AS completedAt,
-  quick, deleted_at AS deletedAt`;
+  quick, deleted_at AS deletedAt, habit_id AS habitId`;
 
 const toPublic = (row) => ({
   id: row.id,
@@ -16,11 +16,17 @@ const toPublic = (row) => ({
   quick: row.quick === 1,
   xp: EFFORTS[row.effort].xp,
   earnedXp: earnedXp(row),
+  habitId: row.habitId,
 });
 
-export function createTaskService({ db, now }) {
+/** `habits` (opcional) fornece dueOn(user, date): os hábitos que geram tarefa naquele dia. */
+export function createTaskService({ db, now, habits }) {
   const insert = db.prepare(
     'INSERT INTO tasks (id, user_id, title, effort, date, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+  );
+  // OR IGNORE + índice único (habit_id, date): gerar de novo não duplica, nem com requisições simultâneas.
+  const insertFromHabit = db.prepare(
+    'INSERT OR IGNORE INTO tasks (id, user_id, title, effort, date, created_at, habit_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
   );
   const listByDate = db.prepare(
     `SELECT ${COLUMNS} FROM tasks WHERE user_id = ? AND date = ? AND deleted_at IS NULL ORDER BY created_at, rowid`,
@@ -37,6 +43,18 @@ export function createTaskService({ db, now }) {
 
   const today = (user) => dateInTimeZone(now(), user.timezone);
 
+  /**
+   * Cria as tarefas de hoje vindas de hábitos, na primeira leitura do dia (ADR 0020).
+   * Dias em que a pessoa não abriu o app não ganham tarefas (nem falhas) retroativas.
+   */
+  function ensureHabitTasks(user) {
+    if (!habits) return;
+    const date = today(user);
+    for (const habit of habits.dueOn(user, date)) {
+      insertFromHabit.run(randomUUID(), user.id, habit.title, habit.effort, date, now(), habit.id);
+    }
+  }
+
   // Tarefa de outro usuário ou inexistente: mesma resposta 404 (não revela que existe).
   function findOrFail(user, id) {
     const row = findOwn.get(id, user.id);
@@ -49,6 +67,7 @@ export function createTaskService({ db, now }) {
 
     /** Tarefas de um dia (hoje por padrão). Dias passados servem ao histórico e são só leitura. */
     list(user, status = 'all', date = today(user)) {
+      if (date === today(user)) ensureHabitTasks(user);
       const rows = listByDate.all(user.id, date).map(toPublic);
       if (status === 'pending') return rows.filter((t) => !t.completed);
       if (status === 'completed') return rows.filter((t) => t.completed);
@@ -81,6 +100,7 @@ export function createTaskService({ db, now }) {
 
     /** Todas as tarefas, inclusive excluídas, no formato do domínio. */
     allTasks(user) {
+      ensureHabitTasks(user);
       return listAll.all(user.id).map((row) => ({ ...row, quick: row.quick === 1 }));
     },
   };

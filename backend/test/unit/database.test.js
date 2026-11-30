@@ -14,7 +14,26 @@ describe('migrações', () => {
   it('banco novo fica na última versão com todas as tabelas', () => {
     const db = openDatabase();
     assert.equal(schemaVersion(db), MIGRATIONS.length);
-    assert.deepEqual(tables(db), ['sessions', 'tasks', 'users']);
+    assert.deepEqual(tables(db), ['habits', 'sessions', 'tasks', 'users']);
+  });
+
+  it('migração 3 cria hábitos e liga tarefas a eles sem perder tarefas antigas', () => {
+    const file = path.join(tempDir(), 'v2.db');
+    const old = openDatabase(file, MIGRATIONS.slice(0, 2));
+    old.exec("INSERT INTO users (name, email, password_hash, timezone, created_at) VALUES ('D', 'd@d.com', 'x', 'UTC', 1)");
+    old.exec("INSERT INTO tasks (id, user_id, title, effort, date, created_at) VALUES ('t1', 1, 'antiga', 'light', '2026-11-01', 1)");
+    old.close();
+
+    const db = openDatabase(file);
+    assert.equal(db.prepare('SELECT habit_id FROM tasks WHERE id = ?').get('t1').habit_id, null);
+    db.exec("INSERT INTO habits (id, user_id, title, effort, weekdays, created_at) VALUES ('h1', 1, 'Ler', 'light', '0123456', 1)");
+    db.exec("INSERT INTO tasks (id, user_id, title, effort, date, created_at, habit_id) VALUES ('t2', 1, 'Ler', 'light', '2026-11-02', 1, 'h1')");
+    assert.throws(
+      () => db.exec("INSERT INTO tasks (id, user_id, title, effort, date, created_at, habit_id) VALUES ('t3', 1, 'Ler', 'light', '2026-11-02', 1, 'h1')"),
+      /UNIQUE/,
+      'um hábito gera no máximo uma tarefa por dia',
+    );
+    db.close();
   });
 
   it('reabrir não reaplica migrações', () => {

@@ -119,6 +119,14 @@ describe('segurança: mass assignment', async () => {
     }
   });
 
+  it('hábito não aceita dono, id ou data definidos pelo cliente', async () => {
+    const { token } = await app.register();
+    for (const extra of [{ user_id: 1 }, { id: 'x' }, { created_at: 0 }, { date: '2020-01-01' }]) {
+      const res = await app.api('POST', '/api/habits', { token, body: { title: 'h', effort: 'light', ...extra } });
+      assert.equal(res.status, 400, JSON.stringify(extra));
+    }
+  });
+
   it('cadastro não aceita campos extras (ex.: papel de admin)', async () => {
     const res = await app.api('POST', '/api/auth/register', {
       body: { name: 'X', email: 'adm@teste.com', password: 'senha-forte-123', timezone: 'UTC', role: 'admin' },

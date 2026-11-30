@@ -23,3 +23,4 @@ Cada arquivo registra uma decisão: contexto, decisão, alternativas e consequê
 | [0017](0017-deploy-atras-de-proxy.md) | Deploy atrás de proxy, HSTS e backup | Aceita |
 | [0018](0018-perfil-conta-e-edicao.md) | Perfil, conta e edição de tarefas | Aceita |
 | [0019](0019-historico.md) | Histórico de dias anteriores | Aceita |
+| [0020](0020-habitos.md) | Hábitos (tarefas recorrentes) | Aceita |

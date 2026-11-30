@@ -45,6 +45,23 @@ export const MIGRATIONS = Object.freeze([
 
   // 2 — quando o fuso foi trocado pela última vez; limita a uma troca por 24 h (ADR 0018).
   'ALTER TABLE users ADD COLUMN timezone_changed_at INTEGER;',
+
+  // 3 — hábitos: modelos que geram a tarefa do dia (ADR 0020).
+  `
+  CREATE TABLE habits (
+    id         TEXT    PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title      TEXT    NOT NULL,
+    effort     TEXT    NOT NULL CHECK (effort IN ('light', 'medium', 'heavy')),
+    weekdays   TEXT    NOT NULL, -- dígitos 0-6 (0 = domingo), ex.: "12345"
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX habits_user ON habits (user_id);
+
+  ALTER TABLE tasks ADD COLUMN habit_id TEXT REFERENCES habits(id) ON DELETE SET NULL;
+  -- No máximo uma tarefa por hábito por dia, mesmo com requisições simultâneas.
+  CREATE UNIQUE INDEX tasks_habit_date ON tasks (habit_id, date) WHERE habit_id IS NOT NULL;
+  `,
 ]);
 
 export const schemaVersion = (db) => db.prepare('PRAGMA user_version').get().user_version;

@@ -10,6 +10,8 @@ import { createTaskService } from './modules/tasks/service.js';
 import { taskRoutes } from './modules/tasks/routes.js';
 import { dashboardRoutes } from './modules/dashboard/routes.js';
 import { historyRoutes } from './modules/history/routes.js';
+import { createHabitService } from './modules/habits/service.js';
+import { habitRoutes } from './modules/habits/routes.js';
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
@@ -19,7 +21,8 @@ const FIFTEEN_MINUTES = 15 * 60 * 1000;
  */
 export function createApp({ db, now = Date.now, staticDir, authRateLimit = 10, apiRateLimit = 300, trustProxy = false }) {
   const auth = createAuthService({ db, now });
-  const tasks = createTaskService({ db, now });
+  const habits = createHabitService({ db, now });
+  const tasks = createTaskService({ db, now, habits });
   const authLimiter = new RateLimiter({ limit: authRateLimit, windowMs: FIFTEEN_MINUTES, now });
   const apiLimiter = new RateLimiter({ limit: apiRateLimit, windowMs: 60 * 1000, now });
 
@@ -29,6 +32,7 @@ export function createApp({ db, now = Date.now, staticDir, authRateLimit = 10, a
   taskRoutes(router, { tasks });
   dashboardRoutes(router, { tasks });
   historyRoutes(router, { tasks });
+  habitRoutes(router, { habits });
 
   return async function handle(req, res) {
     try {

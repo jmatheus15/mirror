@@ -48,6 +48,17 @@ describe('segurança: injeção', async () => {
     }
   });
 
+  it('SQL injection e XSS no título do hábito viram texto, também na tarefa gerada', async () => {
+    const { token } = await app.register();
+    for (const title of [...SQL_PAYLOADS, ...XSS_PAYLOADS]) {
+      const res = await app.api('POST', '/api/habits', { token, body: { title, effort: 'light' } });
+      assert.equal(res.body.title, title);
+    }
+    const titles = (await app.api('GET', '/api/tasks', { token })).body.tasks.map((t) => t.title);
+    assert.deepEqual(titles.sort(), [...SQL_PAYLOADS, ...XSS_PAYLOADS].sort());
+    assert.ok(app.db.prepare('SELECT COUNT(*) AS n FROM habits').get().n > 0, 'tabela habits continua existindo');
+  });
+
   it('SQL injection nos filtros de data e período é recusado antes do banco', async () => {
     const { token } = await app.register();
     for (const payload of SQL_PAYLOADS) {

@@ -21,6 +21,14 @@ describe('validate', () => {
     assert.throws(() => validate({ title: 'a', effort: 'light', xp: 999 }, schema), BadRequestError);
   });
 
+  it('tipo array: aceita lista e recusa objeto ou texto', () => {
+    const arraySchema = { days: { type: 'array', required: true, check: (d) => d.length > 0 } };
+    assert.deepEqual(validate({ days: [1, 2] }, arraySchema), { days: [1, 2] });
+    assert.throws(() => validate({ days: { 0: 1 } }, arraySchema), BadRequestError);
+    assert.throws(() => validate({ days: '12' }, arraySchema), BadRequestError);
+    assert.throws(() => validate({ days: [] }, arraySchema), BadRequestError);
+  });
+
   it('rejeita tipo, tamanho e enum inválidos', () => {
     assert.throws(() => validate({ title: 5, effort: 'light' }, schema), BadRequestError);
     assert.throws(() => validate({ title: '123456', effort: 'light' }, schema), BadRequestError);
