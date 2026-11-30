@@ -147,6 +147,38 @@
   color: var(--danger);
 }
 
+.btn--icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--faint);
+}
+
+.btn--icon:hover,
+.btn--icon:focus-visible {
+  color: var(--blue-soft);
+}
+
+.btn--danger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  color: var(--danger);
+  background: rgba(251, 113, 133, 0.06);
+  border-color: rgba(251, 113, 133, 0.4);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.13em;
+}
+
+.btn--danger:hover {
+  background: rgba(251, 113, 133, 0.12);
+  border-color: var(--danger);
+}
+
 .btn--filter {
   position: relative;
   padding: 0 0 var(--space-3);

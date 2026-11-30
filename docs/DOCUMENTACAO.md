@@ -77,13 +77,15 @@ Em telas grandes, grade de 3 colunas (3 · 6 · 3). No celular, os blocos empilh
 | | **PROGRESSÃO** | Nível e barra de XP |
 | | **DIAGNÓSTICO** | Leitura automática do dia |
 | Centro | **TERMINAL DE TAREFAS** | Título + dificuldade (Leve / Média / Pesada) e Enter |
-| | **TAREFAS ATIVAS** | Tarefas de hoje com filtros Todas / Pendentes / Concluídas, concluir e remover |
+| | **TAREFAS ATIVAS** | Tarefas de hoje com filtros Todas / Pendentes / Concluídas, concluir, editar o título (lápis; Enter salva, Esc cancela) e remover |
 | Direita | **CICLO SEMANAL** | Últimos 7 dias: sucesso, não fechado, em andamento ou vazio |
 | | **STATUS DO CICLO** | Aguardando, ciclo iniciado, execução em curso ou ciclo concluído |
 | | **REGISTRO** | 4 conquistas |
 | | **TELEMETRIA** | Ações rápidas, metas alcançadas, tarefas abandonadas |
 
-No topo: marca, nome da pessoa e botão **SAIR**.
+No topo: marca, nome da pessoa e os botões **PERFIL** e **SAIR**.
+
+**PERFIL** abre um diálogo para trocar nome e fuso horário, trocar a senha (encerra as outras sessões) e excluir a conta (pede a senha; apaga tudo, sem volta) — [ADR 0018](adr/0018-perfil-conta-e-edicao.md).
 
 ## 7. Regras do jogo
 
@@ -99,7 +101,8 @@ Todas em `backend/src/domain/game.js` e cobertas por testes ([ADR 0005](adr/0005
 - **Nível:** passar do nível N custa N × 150 XP. O nível é calculado a partir do XP total, então desmarcar uma tarefa pode descer de nível.
 - **Dia de sucesso:** dia com pelo menos uma tarefa e todas concluídas.
 - **Streak:** dias de sucesso seguidos. Enquanto o dia de hoje está aberto, conta até ontem.
-- **"Hoje"** é calculado no fuso horário da pessoa, informado no cadastro. Só tarefas de hoje podem ser marcadas ou desmarcadas ([ADR 0007](adr/0007-hoje-no-fuso-do-usuario.md)).
+- **"Hoje"** é calculado no fuso horário da pessoa, informado no cadastro. Só tarefas de hoje podem ser marcadas, desmarcadas ou renomeadas ([ADR 0007](adr/0007-hoje-no-fuso-do-usuario.md)). O fuso pode ser trocado no perfil, no máximo uma vez a cada 24 horas.
+- **Editar o título** não muda XP, conclusão nem o selo QUICK.
 - **Remover:** tarefa pendente removida conta como **abandono**; tarefa concluída removida sai do XP.
 - **Metas alcançadas:** total de dias de sucesso.
 
@@ -148,7 +151,7 @@ SQL injection · XSS armazenado · IDOR · autenticação quebrada · força bru
 
 ## 11. Limitações conhecidas
 
-- Sem recuperação de senha e sem troca de fuso horário depois do cadastro.
+- Sem recuperação de senha por e-mail ("esqueci minha senha") e sem troca de e-mail: o app ainda não envia e-mails.
 - Dados da v1 (no `localStorage`) não são migrados.
 - O GitHub Pages não serve mais o app: é preciso hospedar o Node.js.
 - Rate limit em memória: vale para um único processo do servidor.

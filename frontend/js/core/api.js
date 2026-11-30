@@ -54,10 +54,18 @@ export function createApi({ fetchFn = globalThis.fetch.bind(globalThis), storage
         storage.removeItem(TOKEN_KEY);
       }
     },
+    me: async () => (await request('GET', '/api/me')).user,
+    updateProfile: async (changes) => (await request('PATCH', '/api/me', changes)).user,
+    changePassword: (currentPassword, newPassword) => request('PUT', '/api/me/password', { currentPassword, newPassword }),
+    async deleteAccount(password) {
+      await request('DELETE', '/api/me', { password });
+      storage.removeItem(TOKEN_KEY);
+    },
     dashboard: () => request('GET', '/api/dashboard'),
     tasks: (status = 'all') => request('GET', `/api/tasks?status=${encodeURIComponent(status)}`),
     createTask: (title, effort) => request('POST', '/api/tasks', { title, effort }),
     setCompleted: (id, completed) => request('PATCH', taskPath(id), { completed }),
+    renameTask: (id, title) => request('PATCH', taskPath(id), { title }),
     deleteTask: (id) => request('DELETE', taskPath(id)),
   };
 }
