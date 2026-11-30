@@ -32,6 +32,7 @@ export function createTaskService({ db, now }) {
   const updateCompletion = db.prepare(
     'UPDATE tasks SET completed_at = ?, quick = ? WHERE id = ? AND user_id = ?',
   );
+  const updateTitle = db.prepare('UPDATE tasks SET title = ? WHERE id = ? AND user_id = ?');
   const softDelete = db.prepare('UPDATE tasks SET deleted_at = ? WHERE id = ? AND user_id = ?');
 
   const today = (user) => dateInTimeZone(now(), user.timezone);
@@ -59,12 +60,16 @@ export function createTaskService({ db, now }) {
       return toPublic(findOwn.get(id, user.id));
     },
 
-    setCompleted(user, id, completed) {
+    /** Altera título e/ou conclusão de uma tarefa de hoje. */
+    update(user, id, { title, completed }) {
       const row = findOrFail(user, id);
       if (row.date !== today(user)) throw new ConflictError('Só é possível alterar tarefas de hoje.');
-      const completedAt = completed ? (row.completedAt ?? now()) : null;
-      const quick = completed && isQuick(row.createdAt, completedAt) ? 1 : 0;
-      updateCompletion.run(completedAt, quick, id, user.id);
+      if (title !== undefined) updateTitle.run(title, id, user.id);
+      if (completed !== undefined) {
+        const completedAt = completed ? (row.completedAt ?? now()) : null;
+        const quick = completed && isQuick(row.createdAt, completedAt) ? 1 : 0;
+        updateCompletion.run(completedAt, quick, id, user.id);
+      }
       return toPublic(findOwn.get(id, user.id));
     },
 

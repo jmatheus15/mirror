@@ -71,6 +71,29 @@ describe('tarefas', async () => {
     app.advance(-DAY);
   });
 
+  it('editar o título mantém conclusão e XP', async () => {
+    const { token } = await app.register();
+    const { body: task } = await app.api('POST', '/api/tasks', { token, body: { title: 'Antigo', effort: 'heavy' } });
+    await app.api('PATCH', `/api/tasks/${task.id}`, { token, body: { completed: true } });
+
+    const res = await app.api('PATCH', `/api/tasks/${task.id}`, { token, body: { title: '  Novo título ' } });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.title, 'Novo título');
+    assert.equal(res.body.completed, true);
+    assert.equal(res.body.earnedXp, 100);
+  });
+
+  it('título e conclusão na mesma chamada; corpo vazio ou título vazio é 400', async () => {
+    const { token } = await app.register();
+    const { body: task } = await app.api('POST', '/api/tasks', { token, body: { title: 'A', effort: 'light' } });
+    const both = await app.api('PATCH', `/api/tasks/${task.id}`, { token, body: { title: 'B', completed: true } });
+    assert.equal(both.body.title, 'B');
+    assert.equal(both.body.completed, true);
+    assert.equal((await app.api('PATCH', `/api/tasks/${task.id}`, { token, body: {} })).status, 400);
+    assert.equal((await app.api('PATCH', `/api/tasks/${task.id}`, { token, body: { title: '   ' } })).status, 400);
+    assert.equal((await app.api('PATCH', `/api/tasks/${task.id}`, { token, body: { title: 'x'.repeat(121) } })).status, 400);
+  });
+
   it('excluir: 204, some da lista e 404 na segunda vez', async () => {
     const { token } = await app.register();
     const { body: task } = await app.api('POST', '/api/tasks', { token, body: { title: 'Apagar', effort: 'heavy' } });

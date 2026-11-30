@@ -1,12 +1,16 @@
 import { BadRequestError } from '../../http/errors.js';
-import { validate } from '../../http/validate.js';
+import { requireAtLeastOne, validate } from '../../http/validate.js';
 import { EFFORT_KEYS } from '../../domain/game.js';
 
+const TITLE = { type: 'string', required: true, min: 1, max: 120 };
 const createSchema = {
-  title: { type: 'string', required: true, min: 1, max: 120 },
+  title: TITLE,
   effort: { type: 'string', required: true, enum: EFFORT_KEYS },
 };
-const updateSchema = { completed: { type: 'boolean', required: true } };
+const updateSchema = {
+  title: { ...TITLE, required: false },
+  completed: { type: 'boolean', required: false },
+};
 const STATUSES = ['all', 'pending', 'completed'];
 
 export function taskRoutes(router, { tasks }) {
@@ -24,8 +28,8 @@ export function taskRoutes(router, { tasks }) {
 
   router.patch('/api/tasks/:id', async (ctx) => {
     const user = ctx.user();
-    const { completed } = validate(await ctx.json(), updateSchema);
-    return [200, tasks.setCompleted(user, ctx.params.id, completed)];
+    const changes = requireAtLeastOne(validate(await ctx.json(), updateSchema));
+    return [200, tasks.update(user, ctx.params.id, changes)];
   });
 
   router.delete('/api/tasks/:id', (ctx) => {

@@ -5,6 +5,9 @@ import { startApp } from '../helpers.js';
 
 const PROTECTED = [
   ['GET', '/api/me'],
+  ['PATCH', '/api/me'],
+  ['PUT', '/api/me/password'],
+  ['DELETE', '/api/me'],
   ['GET', '/api/dashboard'],
   ['GET', '/api/tasks'],
   ['POST', '/api/tasks'],
@@ -18,7 +21,7 @@ describe('segurança: autenticação e controle de acesso', async () => {
 
   it('toda rota protegida exige token (401)', async () => {
     for (const [method, path] of PROTECTED) {
-      const res = await app.api(method, path, { body: method === 'POST' || method === 'PATCH' ? {} : undefined });
+      const res = await app.api(method, path, { body: ['POST', 'PATCH', 'PUT'].includes(method) ? {} : undefined });
       assert.equal(res.status, 401, `${method} ${path}`);
     }
   });
@@ -59,6 +62,32 @@ describe('segurança: autenticação e controle de acesso', async () => {
 
     const aliceTasks = (await app.api('GET', '/api/tasks', { token: alice.token })).body.tasks;
     assert.equal(aliceTasks[0].completed, false, 'tarefa da Alice continua intacta');
+  });
+
+  it('IDOR: um usuário não renomeia tarefa de outro', async () => {
+    const alice = await app.register();
+    const bob = await app.register();
+    const { body: task } = await app.api('POST', '/api/tasks', { token: alice.token, body: { title: 'original', effort: 'light' } });
+    const res = await app.api('PATCH', `/api/tasks/${task.id}`, { token: bob.token, body: { title: 'invadido' } });
+    assert.equal(res.status, 404);
+    assert.equal((await app.api('GET', '/api/tasks', { token: alice.token })).body.tasks[0].title, 'original');
+  });
+
+  it('token roubado não basta para trocar senha nem excluir a conta', async () => {
+    const { token, user } = await app.register();
+    const change = await app.api('PUT', '/api/me/password', { token, body: { currentPassword: 'chute', newPassword: 'senha-do-atacante' } });
+    const remove = await app.api('DELETE', '/api/me', { token, body: { password: 'chute' } });
+    assert.equal(change.status, 403);
+    assert.equal(remove.status, 403);
+    assert.equal(app.db.prepare('SELECT COUNT(*) AS n FROM users WHERE id = ?').get(user.id).n, 1);
+  });
+
+  it('excluir a conta de um usuário não afeta os outros', async () => {
+    const alice = await app.register();
+    const bob = await app.register();
+    await app.api('POST', '/api/tasks', { token: bob.token, body: { title: 'do Bob', effort: 'light' } });
+    await app.api('DELETE', '/api/me', { token: alice.token, body: { password: alice.password } });
+    assert.equal((await app.api('GET', '/api/tasks', { token: bob.token })).body.tasks.length, 1);
   });
 
   it('logout invalida só aquela sessão', async () => {
