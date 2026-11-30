@@ -1,10 +1,18 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
-const SCHEMA = `
-  PRAGMA foreign_keys = ON;
+export const DEFAULT_DB_FILE = process.env.DB_FILE
+  ?? fileURLToPath(new URL('../../../data/mirror.db', import.meta.url));
 
+/**
+ * Migrações em ordem: a posição + 1 é a versão (guardada em PRAGMA user_version).
+ * Nunca edite uma migração já publicada: adicione uma nova no fim (ADR 0015).
+ */
+export const MIGRATIONS = Object.freeze([
+  // 1 — schema inicial da v2. IF NOT EXISTS deixa bancos criados antes das migrações subirem sem erro.
+  `
   CREATE TABLE IF NOT EXISTS users (
     id            INTEGER PRIMARY KEY,
     name          TEXT    NOT NULL,
@@ -33,12 +41,36 @@ const SCHEMA = `
   );
 
   CREATE INDEX IF NOT EXISTS tasks_user_date ON tasks (user_id, date);
-`;
+  `,
+]);
 
-/** Abre (e cria, se preciso) o banco. Sem argumento, usa um banco em memória (testes). */
-export function openDatabase(file = ':memory:') {
+export const schemaVersion = (db) => db.prepare('PRAGMA user_version').get().user_version;
+
+/** Aplica as migrações pendentes, cada uma numa transação. Devolve a versão final. */
+export function migrate(db, migrations = MIGRATIONS) {
+  const current = schemaVersion(db);
+  if (current > migrations.length) {
+    throw new Error(`Banco na versão ${current}, mas o código só conhece até a ${migrations.length}. Atualize o código.`);
+  }
+  for (let version = current + 1; version <= migrations.length; version += 1) {
+    db.exec('BEGIN');
+    try {
+      db.exec(migrations[version - 1]);
+      db.exec(`PRAGMA user_version = ${version}`);
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw new Error(`Migração ${version} falhou: ${error.message}`, { cause: error });
+    }
+  }
+  return migrations.length;
+}
+
+/** Abre (e cria, se preciso) o banco e aplica as migrações. Sem argumento, usa memória (testes). */
+export function openDatabase(file = ':memory:', migrations = MIGRATIONS) {
   if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
-  db.exec(SCHEMA);
+  db.exec('PRAGMA foreign_keys = ON');
+  migrate(db, migrations);
   return db;
 }

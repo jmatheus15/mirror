@@ -9,6 +9,7 @@ Decisões: [ADR 0003](../docs/adr/0003-backend-node-nativo.md) a [0008](../docs/
 npm start            # http://127.0.0.1:3000 (API + front)
 npm run test:backend # unitários, integração e segurança
 npm run test:security
+npm run backup       # cópia do banco em data/backups/ (mantém as 7 últimas)
 ```
 
 | Variável | Padrão | Para que serve |
@@ -17,6 +18,10 @@ npm run test:security
 | `HOST` | `127.0.0.1` | Interface; `0.0.0.0` expõe na rede |
 | `DB_FILE` | `data/mirror.db` | Arquivo do SQLite |
 | `AUTH_RATE_LIMIT` | `10` | Tentativas de login/cadastro por IP a cada 15 min |
+| `TRUST_PROXY` | `false` | `true` atrás de proxy (Render, Railway…): usa o IP real do `X-Forwarded-For` |
+| `BACKUP_DIR` / `BACKUP_KEEP` | `data/backups` / `7` | Destino e quantidade de backups |
+
+Deploy: [docs/DEPLOY.md](../docs/DEPLOY.md). Mudanças no banco: adicione uma migração em `src/db/database.js` ([ADR 0015](../docs/adr/0015-migracoes-versionadas.md)).
 
 ## Endpoints
 
@@ -49,7 +54,8 @@ src/
   modules/tasks/       CRUD de tarefas
   modules/dashboard/   painel (usa domain/game.js)
   domain/game.js       regras de jogo puras
-  db/database.js       schema SQLite
+  db/database.js       migrações (PRAGMA user_version) e abertura do banco
+  db/backup.js         backup com VACUUM INTO (também é o script do npm run backup)
   security/            senha (scrypt) e tokens
 test/
   unit/  integration/  security/  helpers.js

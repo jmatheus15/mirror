@@ -1,22 +1,30 @@
 import { createServer } from 'node:http';
-import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
-import { openDatabase } from './db/database.js';
-
-const root = fileURLToPath(new URL('../..', import.meta.url));
+import { DEFAULT_DB_FILE, openDatabase } from './db/database.js';
 
 const port = Number(process.env.PORT ?? 3000);
-// Por padrão só aceita conexões da própria máquina; use HOST=0.0.0.0 para expor na rede.
+// Por padrão só aceita conexões da própria máquina; em produção use HOST=0.0.0.0 (docs/DEPLOY.md).
 const host = process.env.HOST ?? '127.0.0.1';
 
-const db = openDatabase(process.env.DB_FILE ?? path.join(root, 'data', 'mirror.db'));
+const db = openDatabase(DEFAULT_DB_FILE);
 const app = createApp({
   db,
-  staticDir: path.join(root, 'frontend'),
+  staticDir: fileURLToPath(new URL('../../frontend', import.meta.url)),
   authRateLimit: Number(process.env.AUTH_RATE_LIMIT ?? 10),
+  trustProxy: process.env.TRUST_PROXY === 'true',
 });
 
-createServer(app).listen(port, host, () => {
+const server = createServer(app).listen(port, host, () => {
   console.log(`MIRROR rodando em http://${host === '0.0.0.0' ? 'localhost' : host}:${port}`);
 });
+
+// Plataformas de deploy mandam SIGTERM antes de parar: termina as requisições e fecha o banco.
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.once(signal, () => {
+    server.close(() => {
+      db.close();
+      process.exit(0);
+    });
+  });
+}

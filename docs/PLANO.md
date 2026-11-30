@@ -27,6 +27,17 @@ Data: 2026-11-30 · Decisões detalhadas em [`docs/adr/`](adr/README.md).
 | 2 | `frontend` (a partir de `backend`) | Front em Atomic Design consumindo a API, testes de XSS e de componentes | `npm test` verde e fluxo completo no navegador |
 | 3 | `main` | Merge das branches (com aprovação do dono do repositório) | — |
 
+## 2.1 Evolução — Fase 1: fundação (2026-11-30)
+
+| Item | Entrega | ADR |
+|---|---|---|
+| CI | `.github/workflows/ci.yml` (Node 22 e 24) + proteção da `main` | [0016](adr/0016-ci-e-protecao-da-main.md) |
+| Migrações | `MIGRATIONS` + `PRAGMA user_version`, transação por migração | [0015](adr/0015-migracoes-versionadas.md) |
+| Deploy | [docs/DEPLOY.md](DEPLOY.md), `TRUST_PROXY`, HSTS, desligamento limpo | [0017](adr/0017-deploy-atras-de-proxy.md) |
+| Backup | `npm run backup` (`VACUUM INTO`, mantém 7) | [0017](adr/0017-deploy-atras-de-proxy.md) |
+
+Próximas fases: produto (perfil, editar tarefa, histórico, hábitos, exportar dados, conquistas) e maturidade (E2E, cookie HttpOnly, PWA, fontes locais, acessibilidade).
+
 ## 3. Arquitetura alvo
 
 ```

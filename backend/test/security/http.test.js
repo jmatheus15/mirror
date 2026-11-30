@@ -22,6 +22,7 @@ const REQUIRED_HEADERS = {
   'x-content-type-options': 'nosniff',
   'x-frame-options': 'DENY',
   'referrer-policy': 'no-referrer',
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
 };
 
 describe('segurança: HTTP', async () => {

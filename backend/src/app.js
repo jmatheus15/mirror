@@ -16,7 +16,7 @@ const FIFTEEN_MINUTES = 15 * 60 * 1000;
  * Monta o app e devolve o handler de `http.createServer`.
  * Tudo o que muda entre produção e teste chega por parâmetro (banco, relógio, limites).
  */
-export function createApp({ db, now = Date.now, staticDir, authRateLimit = 10, apiRateLimit = 300 }) {
+export function createApp({ db, now = Date.now, staticDir, authRateLimit = 10, apiRateLimit = 300, trustProxy = false }) {
   const auth = createAuthService({ db, now });
   const tasks = createTaskService({ db, now });
   const authLimiter = new RateLimiter({ limit: authRateLimit, windowMs: FIFTEEN_MINUTES, now });
@@ -36,7 +36,7 @@ export function createApp({ db, now = Date.now, staticDir, authRateLimit = 10, a
         return;
       }
 
-      const ip = req.socket.remoteAddress ?? 'unknown';
+      const ip = clientIp(req, trustProxy);
       apiLimiter.hit(`api:${ip}`);
       const match = router.match(req.method, url.pathname);
       if (!match) throw new NotFoundError('Rota não encontrada.');
@@ -47,6 +47,19 @@ export function createApp({ db, now = Date.now, staticDir, authRateLimit = 10, a
       sendError(res, error);
     }
   };
+}
+
+/**
+ * IP de quem fez a requisição, usado no rate limit (ADR 0017).
+ * Atrás de um proxy (Render, Railway…) o socket mostra o IP do proxy; o IP real é o último
+ * item de X-Forwarded-For, que o proxy acrescenta. Os itens anteriores vêm do cliente e são ignorados.
+ */
+export function clientIp(req, trustProxy) {
+  if (trustProxy) {
+    const forwarded = String(req.headers['x-forwarded-for'] ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (forwarded.length) return forwarded.at(-1);
+  }
+  return req.socket.remoteAddress ?? 'unknown';
 }
 
 function createContext(req, url, params, ip, auth) {

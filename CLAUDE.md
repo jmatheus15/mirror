@@ -26,13 +26,17 @@ docs/             PLANO.md · adr/ · DOCUMENTACAO.md · ROTEIRO_VIDEO.md
 npm start          # sobe a API e o front em http://localhost:3000
 npm test           # todos os testes (node --test)
 npm run test:security
+npm run backup     # cópia do banco em data/backups/
 ```
+
+CI: `.github/workflows/ci.yml` roda `npm test` (Node 22 e 24) em todo PR. Deploy: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Como trabalhar aqui
 
 1. **Branches:** `main` (estável e docs), `backend`, `frontend`. Nunca commitar direto em `main` código de app. ([ADR 0002](docs/adr/0002-estrategia-de-branches.md))
 2. **Toda funcionalidade nova vem com teste**, e todo endpoint novo ganha casos na suíte de segurança (`backend/test/security/`). Sem teste, não está pronta.
 3. **Toda decisão de arquitetura vira um ADR** em `docs/adr/` (copie `0000-template.md`, próximo número livre, atualize o índice).
-4. **Regras de negócio só no servidor** (`backend/src/domain/`). O front apenas exibe. ([ADR 0005](docs/adr/0005-regras-no-servidor-estado-derivado.md))
-5. **Princípios:** Atomic Design, herança onde há "é um", DRY, KISS. Detalhes em [.claude/rules/principios.md](.claude/rules/principios.md).
-6. Textos da interface em **português do Brasil**.
+4. **Mudou o banco?** Nova migração no fim de `MIGRATIONS` (`backend/src/db/database.js`), nunca editar uma existente. ([ADR 0015](docs/adr/0015-migracoes-versionadas.md))
+5. **Regras de negócio só no servidor** (`backend/src/domain/`). O front apenas exibe. ([ADR 0005](docs/adr/0005-regras-no-servidor-estado-derivado.md))
+6. **Princípios:** Atomic Design, herança onde há "é um", DRY, KISS. Detalhes em [.claude/rules/principios.md](.claude/rules/principios.md).
+7. Textos da interface em **português do Brasil**.
