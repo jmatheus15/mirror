@@ -47,8 +47,9 @@ export function createTaskService({ db, now }) {
   return {
     today,
 
-    list(user, status = 'all') {
-      const rows = listByDate.all(user.id, today(user)).map(toPublic);
+    /** Tarefas de um dia (hoje por padrão). Dias passados servem ao histórico e são só leitura. */
+    list(user, status = 'all', date = today(user)) {
+      const rows = listByDate.all(user.id, date).map(toPublic);
       if (status === 'pending') return rows.filter((t) => !t.completed);
       if (status === 'completed') return rows.filter((t) => t.completed);
       return rows;
@@ -79,7 +80,7 @@ export function createTaskService({ db, now }) {
     },
 
     /** Todas as tarefas, inclusive excluídas, no formato do domínio. */
-    allForDashboard(user) {
+    allTasks(user) {
       return listAll.all(user.id).map((row) => ({ ...row, quick: row.quick === 1 }));
     },
   };

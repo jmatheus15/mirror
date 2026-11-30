@@ -10,6 +10,8 @@ const PROTECTED = [
   ['DELETE', '/api/me'],
   ['GET', '/api/dashboard'],
   ['GET', '/api/tasks'],
+  ['GET', '/api/tasks?date=2026-11-29'],
+  ['GET', '/api/history'],
   ['POST', '/api/tasks'],
   ['PATCH', '/api/tasks/00000000-0000-4000-8000-000000000000'],
   ['DELETE', '/api/tasks/00000000-0000-4000-8000-000000000000'],
@@ -71,6 +73,31 @@ describe('segurança: autenticação e controle de acesso', async () => {
     const res = await app.api('PATCH', `/api/tasks/${task.id}`, { token: bob.token, body: { title: 'invadido' } });
     assert.equal(res.status, 404);
     assert.equal((await app.api('GET', '/api/tasks', { token: alice.token })).body.tasks[0].title, 'original');
+  });
+
+  it('histórico e tarefas por data mostram só as tarefas do próprio usuário', async () => {
+    const alice = await app.register();
+    const bob = await app.register();
+    const { body: task } = await app.api('POST', '/api/tasks', { token: alice.token, body: { title: 'segredo da Alice', effort: 'heavy' } });
+    await app.api('PATCH', `/api/tasks/${task.id}`, { token: alice.token, body: { completed: true } });
+
+    const byDate = await app.api('GET', '/api/tasks?date=2026-11-30', { token: bob.token });
+    assert.equal(byDate.body.tasks.length, 0);
+    const history = await app.api('GET', '/api/history?days=7', { token: bob.token });
+    assert.deepEqual(history.body.summary, { activeDays: 0, successDays: 0, averageFocus: 0, xp: 0 });
+    assert.ok(!history.text.includes('segredo da Alice'));
+  });
+
+  it('tarefas de dias passados continuam só leitura', async () => {
+    const { token } = await app.register();
+    const { body: task } = await app.api('POST', '/api/tasks', { token, body: { title: 'antiga', effort: 'light' } });
+    app.advance(24 * 60 * 60 * 1000);
+    try {
+      assert.equal((await app.api('PATCH', `/api/tasks/${task.id}`, { token, body: { title: 'mudada' } })).status, 409);
+      assert.equal((await app.api('PATCH', `/api/tasks/${task.id}`, { token, body: { completed: true } })).status, 409);
+    } finally {
+      app.advance(-24 * 60 * 60 * 1000);
+    }
   });
 
   it('token roubado não basta para trocar senha nem excluir a conta', async () => {

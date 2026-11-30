@@ -37,7 +37,8 @@ Todas as respostas são JSON. Rotas com 🔒 exigem `Authorization: Bearer <toke
 | PATCH | `/api/me` 🔒 | `{name?, timezone?}` (ao menos um) | `200 {user}` · 409 fuso trocado há menos de 24 h |
 | PUT | `/api/me/password` 🔒 | `{currentPassword, newPassword (8–128)}` | `204` (encerra as outras sessões) · 403 senha errada · 429 |
 | DELETE | `/api/me` 🔒 | `{password}` | `204` (apaga conta, sessões e tarefas) · 403 · 429 |
-| GET | `/api/tasks?status=all\|pending\|completed` 🔒 | — | `200 {date, tasks[]}` (só hoje) |
+| GET | `/api/tasks?status=all\|pending\|completed&date=AAAA-MM-DD` 🔒 | — | `200 {date, tasks[]}` (hoje por padrão; `date` no passado = só leitura) · 400 data inválida ou futura |
+| GET | `/api/history?days=7\|30\|90` 🔒 | — | `200 {from, to, days[], summary}` (padrão 30) |
 | POST | `/api/tasks` 🔒 | `{title (1–120), effort: light\|medium\|heavy}` | `201 task` |
 | PATCH | `/api/tasks/:id` 🔒 | `{title?, completed?}` (ao menos um) | `200 task` · 404 · 409 tarefa de outro dia |
 | DELETE | `/api/tasks/:id` 🔒 | — | `204` · 404 |

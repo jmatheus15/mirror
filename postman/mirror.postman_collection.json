@@ -212,7 +212,50 @@
             "  pm.expect(d.progress.totalXp).to.be.at.least(50);",
             "  pm.expect(d.week).to.have.lengthOf(7);",
             "  pm.expect(d.achievements[0].unlocked).to.eql(true);",
+            "  pm.collectionVariables.set('today', d.date);",
             "});"
+          ] } }]
+        },
+        {
+          "name": "Histórico 30 dias",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/history?days=30"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('30 dias, hoje por último e totais do período', () => {",
+            "  pm.response.to.have.status(200);",
+            "  const h = pm.response.json();",
+            "  pm.expect(h.days).to.have.lengthOf(30);",
+            "  pm.expect(h.days[29].date).to.eql(pm.collectionVariables.get('today'));",
+            "  pm.expect(h.summary.xp).to.be.at.least(50);",
+            "});"
+          ] } }]
+        },
+        {
+          "name": "Tarefas de uma data",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/tasks?date={{today}}"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 com as tarefas do dia pedido', () => {",
+            "  pm.response.to.have.status(200);",
+            "  pm.expect(pm.response.json().date).to.eql(pm.collectionVariables.get('today'));",
+            "});"
+          ] } }]
+        },
+        {
+          "name": "Data no futuro → 400",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/tasks?date=2999-01-01"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('400', () => pm.response.to.have.status(400));"
           ] } }]
         }
       ]
