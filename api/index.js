@@ -8,6 +8,7 @@ import { sendJson } from '../backend/src/http/respond.js';
 const startApp = async () => createApp({
   db: await openDatabase(databaseConfig()),
   authRateLimit: Number(process.env.AUTH_RATE_LIMIT ?? 10),
+  apiRateLimit: Number(process.env.API_RATE_LIMIT ?? 300),
   trustProxy: true, // a Vercel sempre fica na frente e escreve X-Forwarded-For / X-Forwarded-Proto
 });
 

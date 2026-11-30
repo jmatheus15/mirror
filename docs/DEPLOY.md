@@ -22,6 +22,9 @@ As tabelas são criadas sozinhas na primeira requisição (migrações; ADR 0015
 | `TURSO_DATABASE_URL` | Integração Turso | Endereço do banco |
 | `TURSO_AUTH_TOKEN` | Integração Turso | Token de acesso ao banco |
 | `AUTH_RATE_LIMIT` | Opcional (padrão 10) | Tentativas de login/senha/importação por IP a cada 15 min |
+| `API_RATE_LIMIT` | Opcional (padrão 300) | Requisições à API por IP por minuto |
+
+**Teste em sala (todos no mesmo Wi-Fi = mesmo IP):** antes da sessão, crie `AUTH_RATE_LIMIT=300` e `API_RATE_LIMIT=5000` em Settings → Environment Variables (Production) e faça Redeploy. Depois do teste, apague as duas e faça Redeploy para voltar aos limites de proteção.
 
 `TRUST_PROXY` não é necessária: na Vercel a função sempre confia no `X-Forwarded-For` da própria Vercel.
 
