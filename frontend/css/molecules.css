@@ -122,16 +122,38 @@
   color: var(--blue);
 }
 
-/* Lixeira: some só em telas com mouse; no toque e no foco do teclado fica visível (bug 5 do plano). */
+.task__actions {
+  display: flex;
+  align-items: center;
+  transition: opacity var(--ease);
+}
+
+/* Editar e lixeira: somem só em telas com mouse; no toque e no foco do teclado ficam visíveis (bug 5 do plano). */
 @media (hover: hover) {
-  .task .btn--delete {
+  .task .task__actions {
     opacity: 0;
   }
 
-  .task:hover .btn--delete,
-  .task:focus-within .btn--delete {
+  .task:hover .task__actions,
+  .task:focus-within .task__actions {
     opacity: 1;
   }
+}
+
+.task__edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.task__edit .input {
+  flex: 1 1 220px;
+  padding: var(--space-2) var(--space-3);
+}
+
+.task--editing {
+  background: var(--panel-hover);
+  border-color: rgba(0, 163, 255, 0.35);
 }
 
 /* ---------- Filtros ---------- */

@@ -36,7 +36,18 @@ Data: 2026-11-30 · Decisões detalhadas em [`docs/adr/`](adr/README.md).
 | Deploy | [docs/DEPLOY.md](DEPLOY.md), `TRUST_PROXY`, HSTS, desligamento limpo | [0017](adr/0017-deploy-atras-de-proxy.md) |
 | Backup | `npm run backup` (`VACUUM INTO`, mantém 7) | [0017](adr/0017-deploy-atras-de-proxy.md) |
 
-Próximas fases: produto (perfil, editar tarefa, histórico, hábitos, exportar dados, conquistas) e maturidade (E2E, cookie HttpOnly, PWA, fontes locais, acessibilidade).
+## 2.2 Evolução — Fase 2: produto (em andamento)
+
+| Item | Situação | ADR |
+|---|---|---|
+| Perfil: nome, fuso (1×/24 h), senha, excluir conta | ✅ Feito | [0018](adr/0018-perfil-conta-e-edicao.md) |
+| Editar o título da tarefa | ✅ Feito | [0018](adr/0018-perfil-conta-e-edicao.md) |
+| Histórico de dias anteriores e gráfico | Pendente | — |
+| Hábitos (tarefas recorrentes) | Pendente | — |
+| Exportar/importar dados (JSON) | Pendente | — |
+| Mais conquistas | Pendente | — |
+
+Fase 3 (maturidade): E2E, cookie HttpOnly, PWA, fontes locais, acessibilidade.
 
 ## 3. Arquitetura alvo
 

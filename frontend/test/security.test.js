@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { taskItem } from '../js/molecules/task-item.js';
 import { achievementItem } from '../js/molecules/achievement-item.js';
 import { cardHeader } from '../js/molecules/card-header.js';
-import { formField } from '../js/molecules/form-field.js';
+import { formField, selectField } from '../js/molecules/form-field.js';
 import { filterTabs } from '../js/molecules/filter-tabs.js';
 import { effortSelector } from '../js/molecules/effort-selector.js';
 import { weekDay } from '../js/molecules/week-day.js';
@@ -30,6 +30,9 @@ const XSS = [
 const COMPONENTS = {
   taskItem: (v) => taskItem({ id: v, title: v, effort: v, xp: v, earnedXp: v, completed: false, quick: true }),
   taskItemDone: (v) => taskItem({ id: v, title: v, effort: v, xp: v, earnedXp: v, completed: true, quick: true }),
+  taskItemEditing: (v) => taskItem({ id: v, title: v, effort: v, xp: v, earnedXp: v, completed: false, quick: false }, { editing: true }),
+  selectField: (v) => selectField({ text: v, name: v, id: v, options: [v, 'UTC'], selected: v }),
+  formFieldWithValue: (v) => formField({ text: v, name: v, value: v }),
   achievementItem: (v) => achievementItem({ code: v, name: v, unlocked: true }),
   cardHeader: (v) => cardHeader({ label: v, subtitle: v, code: v }),
   formField: (v) => formField({ text: v, name: v, placeholder: v }),

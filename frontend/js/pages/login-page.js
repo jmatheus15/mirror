@@ -1,5 +1,6 @@
 import { html } from '../core/html.js';
 import { BaseElement, define } from '../core/base-element.js';
+import { errorText } from '../core/copy.js';
 import { api } from '../core/session.js';
 import '../templates/auth-template.js';
 
@@ -29,7 +30,7 @@ export class LoginPage extends BaseElement {
       }
       this.emit('session:start');
     } catch (error) {
-      form.showError(error.message);
+      form.showError(errorText(error));
     } finally {
       form.setBusy(false);
     }

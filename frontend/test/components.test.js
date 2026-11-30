@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { cycleText, diagnosticText, pad } from '../js/core/copy.js';
+import { cycleText, diagnosticText, errorText, pad } from '../js/core/copy.js';
+import { selectField } from '../js/molecules/form-field.js';
 import { taskItem } from '../js/molecules/task-item.js';
 import { effortSelector } from '../js/molecules/effort-selector.js';
 import { filterTabs } from '../js/molecules/filter-tabs.js';
@@ -21,6 +22,14 @@ describe('textos', () => {
   it('pad', () => {
     assert.equal(pad(5), '05');
     assert.equal(pad(7, 3), '007');
+  });
+
+  it('errorText traduz os campos recusados pela API', () => {
+    const error = { message: 'Dados inválidos.', details: { fields: { newPassword: 'deve ter entre 8 e 128 caracteres' } } };
+    assert.equal(errorText(error), 'Dados inválidos. Nova senha: deve ter entre 8 e 128 caracteres.');
+    assert.equal(errorText({ message: 'Senha incorreta.' }), 'Senha incorreta.');
+    // Campos não permitidos vêm como lista: mostra só a mensagem.
+    assert.equal(errorText({ message: 'Campos não permitidos.', details: { fields: ['xp'] } }), 'Campos não permitidos.');
   });
 });
 
@@ -52,6 +61,25 @@ describe('moléculas', () => {
     const out = String(filterTabs({ active: 'pending', counts: { total: 3, pending: 2, completed: 1 } }));
     assert.match(out, /data-id="pending"\s+aria-pressed="true"/);
     assert.match(out, /PENDENTES <span class="filters__count">2<\/span>/);
+  });
+
+  it('modo de edição troca o título por um formulário com o valor atual', () => {
+    const out = String(taskItem(task, { editing: true }));
+    assert.match(out, /data-role="edit" data-id="t1"/);
+    assert.match(out, /value="Estudar"/);
+    assert.match(out, /<label class="visually-hidden" for="edit-t1">/);
+    assert.doesNotMatch(out, /data-action="edit"/);
+    assert.doesNotMatch(out, /task__title/);
+  });
+
+  it('fora da edição há botão de editar com nome acessível', () => {
+    assert.match(String(taskItem(task)), /data-action="edit"[\s\S]*aria-label="Editar tarefa: Estudar"/);
+  });
+
+  it('lista de fusos marca o atual', () => {
+    const out = String(selectField({ text: 'Fuso', name: 'timezone', options: ['UTC', 'Asia/Tokyo'], selected: 'Asia/Tokyo' }));
+    assert.match(out, /<option value="Asia\/Tokyo" selected>/);
+    assert.doesNotMatch(out, /<option value="UTC" selected>/);
   });
 
   it('dia da semana tem texto para leitor de tela (a cor não fala sozinha)', () => {

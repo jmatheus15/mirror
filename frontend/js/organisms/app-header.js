@@ -3,12 +3,13 @@ import { BaseElement, define } from '../core/base-element.js';
 import { button } from '../atoms/button.js';
 import { dot } from '../atoms/indicator.js';
 
-/** Cabeçalho com a marca, o nome da pessoa e o botão de sair. Emite: auth:logout. */
+/** Cabeçalho com a marca, o nome da pessoa, perfil e sair. Emite: profile:open · auth:logout. */
 export class AppHeader extends BaseElement {
   static initialData = {};
 
   constructor() {
     super();
+    this.on('click', '[data-action="profile"]', () => this.emit('profile:open'));
     this.on('click', '[data-action="logout"]', () => this.emit('auth:logout'));
   }
 
@@ -19,6 +20,7 @@ export class AppHeader extends BaseElement {
           <p class="brand">${dot('pulse')}<span class="brand__name">MIRROR</span></p>
           <div class="app-header__user">
             ${name ? html`<span class="app-header__name">${name}</span>` : ''}
+            ${button({ variant: 'ghost', action: 'profile', text: 'PERFIL' })}
             ${button({ variant: 'ghost', action: 'logout', text: 'SAIR' })}
           </div>
         </div>

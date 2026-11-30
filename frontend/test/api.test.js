@@ -66,6 +66,32 @@ describe('cliente da API', () => {
     assert.equal(calls[0].url, '/api/tasks/..%2F..%2Fauth%2Flogout%3Fx%3D1');
   });
 
+  it('perfil, senha, renomear e excluir conta usam o método e o corpo certos', async () => {
+    const storage = memoryStorage();
+    storage.setItem('mirror.token', 'abc');
+    const { fn, calls } = fakeFetch([
+      { body: { user: { name: 'Novo' } } },
+      { status: 204 },
+      { body: { id: 't1', title: 'B' } },
+      { status: 204 },
+    ]);
+    const api = createApi({ fetchFn: fn, storage });
+
+    assert.deepEqual(await api.updateProfile({ name: 'Novo' }), { name: 'Novo' });
+    await api.changePassword('velha', 'nova-senha-123');
+    await api.renameTask('t1', 'B');
+    await api.deleteAccount('velha');
+
+    const summary = calls.map((c) => [c.method, c.url, c.body && JSON.parse(c.body)]);
+    assert.deepEqual(summary, [
+      ['PATCH', '/api/me', { name: 'Novo' }],
+      ['PUT', '/api/me/password', { currentPassword: 'velha', newPassword: 'nova-senha-123' }],
+      ['PATCH', '/api/tasks/t1', { title: 'B' }],
+      ['DELETE', '/api/me', { password: 'velha' }],
+    ]);
+    assert.equal(api.hasSession(), false, 'excluir a conta apaga o token');
+  });
+
   it('logout apaga o token mesmo se a API falhar', async () => {
     const storage = memoryStorage();
     storage.setItem('mirror.token', 'abc');

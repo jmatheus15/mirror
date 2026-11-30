@@ -24,8 +24,8 @@ HTMLElement
     │   ├── PerformanceCard, ProgressionCard, DiagnosticCard, WeekCard,
     │   │   CycleCard, AchievementsCard, TelemetryCard           (só implementam body())
     │   ├── TaskTerminal                                          (estado próprio, emite task:create)
-    │   └── TaskList                                              (emite task:toggle, task:delete, filter:change)
-    ├── AppHeader, LoginForm
+    │   └── TaskList                                              (emite task:toggle, task:rename, task:delete, filter:change)
+    ├── AppHeader, LoginForm, ProfileDialog                       (ProfileDialog usa <dialog> nativo)
     ├── DashboardTemplate, AuthTemplate
     └── DashboardPage, LoginPage
 ```

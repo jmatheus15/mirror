@@ -35,3 +35,21 @@ export function diagnosticText({ cycle, pending }) {
 }
 
 export const pad = (n, size = 2) => String(n).padStart(size, '0');
+
+const FIELD_LABELS = Object.freeze({
+  name: 'Nome',
+  email: 'E-mail',
+  password: 'Senha',
+  currentPassword: 'Senha atual',
+  newPassword: 'Nova senha',
+  timezone: 'Fuso horário',
+  title: 'Título',
+});
+
+/** Mensagem de erro legível, com o detalhe de cada campo recusado pela API. */
+export function errorText(error) {
+  const fields = error?.details?.fields;
+  if (!fields || Array.isArray(fields)) return error?.message ?? 'Erro inesperado.';
+  const detail = Object.entries(fields).map(([key, problem]) => `${FIELD_LABELS[key] ?? key}: ${problem}`).join('; ');
+  return `${error.message} ${detail}.`;
+}
