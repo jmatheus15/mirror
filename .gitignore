@@ -1,3 +1,4 @@
 video/
 node_modules/
-data/
+# Só a pasta do banco na raiz (data/ sem barra ignorava também backend/src/modules/data/)
+/data/
