@@ -62,7 +62,8 @@ export function createApi({ fetchFn = globalThis.fetch.bind(globalThis), storage
       storage.removeItem(TOKEN_KEY);
     },
     dashboard: () => request('GET', '/api/dashboard'),
-    tasks: (status = 'all') => request('GET', `/api/tasks?status=${encodeURIComponent(status)}`),
+    tasks: (status = 'all', date) => request('GET', `/api/tasks?${new URLSearchParams({ status, ...(date && { date }) })}`),
+    history: (days = 30) => request('GET', `/api/history?${new URLSearchParams({ days })}`),
     createTask: (title, effort) => request('POST', '/api/tasks', { title, effort }),
     setCompleted: (id, completed) => request('PATCH', taskPath(id), { completed }),
     renameTask: (id, title) => request('PATCH', taskPath(id), { title }),

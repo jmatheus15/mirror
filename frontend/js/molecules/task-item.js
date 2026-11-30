@@ -14,10 +14,14 @@ const editForm = (task) => html`
     ${button({ variant: 'ghost', action: 'cancel-edit', text: 'CANCELAR' })}
   </form>`;
 
+/** Dia passado (histórico): só mostra se foi concluída, sem ações. */
+const readOnlyCheck = (task) => html`<span class="btn btn--check ${task.completed ? 'is-done' : ''}" role="img"
+  aria-label="${task.completed ? 'Concluída' : 'Não concluída'}">${task.completed ? icon('check') : ''}</span>`;
+
 /** Uma tarefa da lista: concluir, dados, editar e excluir. */
-export const taskItem = (task, { editing = false } = {}) => html`
+export const taskItem = (task, { editing = false, readOnly = false } = {}) => html`
   <article class="task ${task.completed ? 'task--done' : ''} ${editing ? 'task--editing' : ''}">
-    ${button({
+    ${readOnly ? readOnlyCheck(task) : button({
       variant: 'check',
       action: 'toggle',
       id: task.id,
@@ -32,7 +36,7 @@ export const taskItem = (task, { editing = false } = {}) => html`
         ${task.quick ? html`${separator}<span class="task__quick">QUICK</span>` : ''}
       </p>
     </div>
-    <div class="task__actions">
+    ${readOnly ? '' : html`<div class="task__actions">
       ${editing ? '' : button({
         variant: 'icon',
         action: 'edit',
@@ -47,5 +51,5 @@ export const taskItem = (task, { editing = false } = {}) => html`
         ariaLabel: `Remover tarefa: ${task.title}`,
         content: icon('trash'),
       })}
-    </div>
+    </div>`}
   </article>`;

@@ -7,11 +7,11 @@ Decisões: [ADR 0009](../docs/adr/0009-frontend-atomic-design.md) e [ADR 0010](.
 
 | Nível | Pasta | Forma | Exemplos |
 |---|---|---|---|
-| Átomos | `js/atoms/` | funções puras → `html\`\`` | `button`, `label`, `progressBar`, `effortTag`, `input` |
-| Moléculas | `js/molecules/` | funções puras → `html\`\`` | `taskItem`, `effortSelector`, `filterTabs`, `weekDay` |
-| Organismos | `js/organisms/` | Web Components | `<mr-task-list>`, `<mr-performance-card>`, `<mr-login-form>` |
-| Templates | `js/templates/` | Web Components sem dados | `<mr-dashboard-template>`, `<mr-auth-template>` |
-| Páginas | `js/pages/` | Web Components + API | `<mr-dashboard-page>`, `<mr-login-page>` |
+| Átomos | `js/atoms/` | funções puras → `html\`\`` | `button`, `label`, `progressBar`, `effortTag`, `input`, `select`, `navLink` |
+| Moléculas | `js/molecules/` | funções puras → `html\`\`` | `taskItem`, `effortSelector`, `tabs`, `weekDay`, `focusChart`, `historyRow` |
+| Organismos | `js/organisms/` | Web Components | `<mr-task-list>`, `<mr-performance-card>`, `<mr-focus-chart>`, `<mr-profile-dialog>` |
+| Templates | `js/templates/` | Web Components sem dados | `<mr-dashboard-template>`, `<mr-history-template>`, `<mr-auth-template>` |
+| Páginas | `js/pages/` | Web Components + API | `<mr-dashboard-page>`, `<mr-history-page>`, `<mr-login-page>` |
 
 O CSS segue a mesma ordem: `tokens.css` → `base.css` → `atoms.css` → `molecules.css` → `organisms.css` → `templates.css`.
 
@@ -24,16 +24,20 @@ HTMLElement
     │   ├── PerformanceCard, ProgressionCard, DiagnosticCard, WeekCard,
     │   │   CycleCard, AchievementsCard, TelemetryCard           (só implementam body())
     │   ├── TaskTerminal                                          (estado próprio, emite task:create)
-    │   └── TaskList                                              (emite task:toggle, task:rename, task:delete, filter:change)
+    │   ├── TaskList                                              (emite task:toggle, task:rename, task:delete, filter:change)
+    │   └── HistorySummary, FocusChart, HistoryTable, DayDetail   (histórico)
     ├── AppHeader, LoginForm, ProfileDialog                       (ProfileDialog usa <dialog> nativo)
-    ├── DashboardTemplate, AuthTemplate
-    └── DashboardPage, LoginPage
+    ├── DashboardTemplate, HistoryTemplate, AuthTemplate
+    ├── AppPage        cabeçalho, perfil, erros, sair                 js/core/app-page.js
+    │   ├── DashboardPage
+    │   └── HistoryPage
+    └── LoginPage
 ```
 
 ## Fluxo de dados
 
-1. `main.js` mostra `<mr-login-page>` ou `<mr-dashboard-page>` conforme houver token.
-2. A página busca `/api/dashboard` e `/api/tasks` e entrega os dados com `el.data = ...`.
+1. `main.js` escolhe a página: sem token, `<mr-login-page>`; com token, `#/historico` → `<mr-history-page>` e o resto → `<mr-dashboard-page>`.
+2. A página busca na API e entrega os dados com `el.data = ...` (cartões marcados com `data-feed`).
 3. Componentes emitem eventos; a página chama a API e recarrega.
 
 ## Segurança

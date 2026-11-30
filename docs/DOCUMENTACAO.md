@@ -83,7 +83,9 @@ Em telas grandes, grade de 3 colunas (3 · 6 · 3). No celular, os blocos empilh
 | | **REGISTRO** | 4 conquistas |
 | | **TELEMETRIA** | Ações rápidas, metas alcançadas, tarefas abandonadas |
 
-No topo: marca, nome da pessoa e os botões **PERFIL** e **SAIR**.
+No topo: marca, navegação **PAINEL / HISTÓRICO**, nome da pessoa e os botões **PERFIL** e **SAIR**.
+
+**HISTÓRICO** (`#/historico`) mostra os últimos 7, 30 ou 90 dias: dias de sucesso, dias ativos, foco médio e XP do período; um gráfico de barras com o foco de cada dia (passe o mouse para ver os números); e uma tabela dos dias com tarefas. **VER** em uma linha mostra as tarefas daquele dia, só para leitura — [ADR 0019](adr/0019-historico.md).
 
 **PERFIL** abre um diálogo para trocar nome e fuso horário, trocar a senha (encerra as outras sessões) e excluir a conta (pede a senha; apaga tudo, sem volta) — [ADR 0018](adr/0018-perfil-conta-e-edicao.md).
 
