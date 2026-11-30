@@ -9,6 +9,8 @@
 - Recurso de outro usuário responde **404** (não revela que existe).
 - Senhas: `scrypt` com salt aleatório; comparar com `timingSafeEqual`. Nunca logar senha ou token.
 - Tokens: aleatórios (32 bytes), guardados no banco só como hash SHA-256, com expiração.
+- No navegador, a sessão vai só no cookie `mirror_session` (HttpOnly, SameSite=Strict, Path=/api). Escrita com cookie exige `Origin` igual ao `Host` (CSRF). Nunca guardar token em `localStorage`.
+- CSP sem nenhum host externo (fontes e estilos locais). Não adicionar CDN.
 - Login e cadastro com rate limit. Mensagem de erro de login igual para e-mail inexistente e senha errada.
 - Erros 500 nunca devolvem stack trace nem mensagem interna.
 - Limite de corpo da requisição (10 KB) e `Content-Type: application/json` obrigatório em POST/PATCH.

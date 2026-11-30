@@ -1,6 +1,6 @@
 # 0006 — Autenticação: scrypt + token opaco Bearer
 
-- **Status:** Aceita
+- **Status:** Aceita · armazenamento do token no navegador substituído pelo [ADR 0023](0023-sessao-em-cookie-httponly.md)
 - **Data:** 2026-11-30
 
 ## Contexto

@@ -8,7 +8,7 @@ Plano em [docs/PLANO.md](docs/PLANO.md). Decisões em [docs/adr/](docs/adr/READM
 - **Backend:** Node.js ≥ 22.13 só com módulos nativos (`node:http`, `node:sqlite`, `node:crypto`, `node:test`). Nenhuma dependência de runtime. ([ADR 0003](docs/adr/0003-backend-node-nativo.md))
 - **Banco:** SQLite em arquivo (`data/mirror.db`), em memória nos testes. ([ADR 0004](docs/adr/0004-sqlite.md))
 - **Frontend:** HTML + CSS próprio + JavaScript (ES modules), sem build. Atomic Design com Web Components. ([ADR 0009](docs/adr/0009-frontend-atomic-design.md))
-- **API:** REST/JSON em `/api/*`, autenticação `Authorization: Bearer <token>`. O backend também serve o front (mesma origem). ([ADR 0008](docs/adr/0008-mesma-origem.md))
+- **API:** REST/JSON em `/api/*`. O navegador usa o cookie HttpOnly `mirror_session` (escritas exigem `Origin` do próprio site); clientes de API usam `Authorization: Bearer <token>`. O backend também serve o front (mesma origem). ([ADR 0008](docs/adr/0008-mesma-origem.md), [ADR 0023](docs/adr/0023-sessao-em-cookie-httponly.md))
 
 ## Estrutura
 

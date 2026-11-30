@@ -1,5 +1,7 @@
 import { requireAtLeastOne, validate } from '../../http/validate.js';
 import { isValidTimeZone } from '../../domain/game.js';
+import { clearSessionCookie, sessionCookie } from '../../http/cookies.js';
+import { SESSION_TTL_MS } from './service.js';
 
 // Regras de campo compartilhadas entre cadastro, login e perfil (DRY).
 const NAME = { type: 'string', required: true, min: 1, max: 60 };
@@ -14,23 +16,29 @@ const profileSchema = { name: { ...NAME, required: false }, timezone: { ...TIMEZ
 const passwordSchema = { currentPassword: ANY_PASSWORD, newPassword: NEW_PASSWORD };
 const deleteSchema = { password: ANY_PASSWORD };
 
+const MAX_AGE_SECONDS = SESSION_TTL_MS / 1000;
+
+// O navegador guarda a sessão no cookie HttpOnly; o token no corpo continua para clientes de API (ADR 0023).
+const withCookie = (ctx, session) => ({ 'Set-Cookie': sessionCookie(session.token, { maxAgeSeconds: MAX_AGE_SECONDS, secure: ctx.secure }) });
+const clearCookie = (ctx) => ({ 'Set-Cookie': clearSessionCookie({ secure: ctx.secure }) });
+
 export function authRoutes(router, { auth, authLimiter }) {
   router.post('/api/auth/register', async (ctx) => {
     authLimiter.hit(`register:${ctx.ip}`);
-    const data = validate(await ctx.json(), registerSchema);
-    return [201, await auth.register(data)];
+    const session = await auth.register(validate(await ctx.json(), registerSchema));
+    return [201, session, withCookie(ctx, session)];
   });
 
   router.post('/api/auth/login', async (ctx) => {
     authLimiter.hit(`login:${ctx.ip}`);
-    const data = validate(await ctx.json(), loginSchema);
-    return [200, await auth.login(data)];
+    const session = await auth.login(validate(await ctx.json(), loginSchema));
+    return [200, session, withCookie(ctx, session)];
   });
 
   router.post('/api/auth/logout', (ctx) => {
     ctx.user();
     auth.logout(ctx.token);
-    return [204];
+    return [204, undefined, clearCookie(ctx)];
   });
 
   router.get('/api/me', (ctx) => [200, { user: ctx.user() }]);
@@ -53,6 +61,6 @@ export function authRoutes(router, { auth, authLimiter }) {
     const user = ctx.user();
     authLimiter.hit(`delete-account:${ctx.ip}`);
     await auth.deleteAccount(user, validate(await ctx.json(), deleteSchema));
-    return [204];
+    return [204, undefined, clearCookie(ctx)];
   });
 }

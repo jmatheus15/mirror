@@ -1,13 +1,13 @@
 import { HttpError } from './errors.js';
 
-// Enviados em toda resposta, da API e dos arquivos estáticos (ADR 0010).
+// Enviados em toda resposta, da API e dos arquivos estáticos (ADR 0010; fontes locais no ADR 0024).
 export const SECURITY_HEADERS = Object.freeze({
   'Content-Security-Policy': [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self' https://fonts.googleapis.com",
-    'font-src https://fonts.gstatic.com',
-    "img-src 'self' data:",
+    "style-src 'self'",
+    "font-src 'self'",
+    "img-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
