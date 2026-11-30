@@ -18,7 +18,7 @@ backend/src/      server.js (entrada) · app.js (monta rotas) · http/ · module
 backend/test/     unit/ · integration/ · security/
 frontend/         index.html · css/ · js/{core,atoms,molecules,organisms,templates,pages}/ · test/
 postman/          coleção e ambiente para testar a API
-docs/             PLANO.md · adr/ · DOCUMENTACAO.md · ROTEIRO_VIDEO.md
+docs/             PLANO.md · adr/ · DOCUMENTACAO.md · ROTEIRO_VIDEO.md · AVALIACAO.md (teste do protótipo)
 ```
 
 ## Comandos
