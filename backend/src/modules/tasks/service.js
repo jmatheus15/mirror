@@ -23,7 +23,7 @@ export function createTaskService({ db, now }) {
     'INSERT INTO tasks (id, user_id, title, effort, date, created_at) VALUES (?, ?, ?, ?, ?, ?)',
   );
   const listByDate = db.prepare(
-    `SELECT ${COLUMNS} FROM tasks WHERE user_id = ? AND date = ? AND deleted_at IS NULL ORDER BY created_at, id`,
+    `SELECT ${COLUMNS} FROM tasks WHERE user_id = ? AND date = ? AND deleted_at IS NULL ORDER BY created_at, rowid`,
   );
   const listAll = db.prepare(`SELECT ${COLUMNS} FROM tasks WHERE user_id = ?`);
   const findOwn = db.prepare(
