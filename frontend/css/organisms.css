@@ -138,6 +138,12 @@
   margin: var(--space-2) calc(var(--space-2) * -1) 0;
 }
 
+.habit-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 calc(var(--space-2) * -1);
+}
+
 .empty-state {
   padding: 56px var(--space-8);
   text-align: center;

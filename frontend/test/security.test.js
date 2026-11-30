@@ -17,6 +17,7 @@ import { escapeHtml } from '../js/core/html.js';
 import { navLink } from '../js/atoms/link.js';
 import { historyRow } from '../js/molecules/history-row.js';
 import { focusChart } from '../js/molecules/focus-chart.js';
+import { habitItem } from '../js/molecules/habit-item.js';
 
 const FRONT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -39,6 +40,8 @@ const COMPONENTS = {
   taskItemReadOnly: (v) => taskItem({ id: v, title: v, effort: v, xp: v, earnedXp: v, completed: true, quick: true }, { readOnly: true }),
   navLink: (v) => navLink({ href: v, text: v, current: true }),
   historyRow: (v) => historyRow({ date: '2026-11-30', status: v, total: v, completed: v, focus: v, xp: v }),
+  habitItem: (v) => habitItem({ id: v, title: v, effort: v, weekdays: [1] }),
+  taskItemHabit: (v) => taskItem({ id: v, title: v, effort: v, xp: v, earnedXp: v, completed: false, quick: false, habitId: v }),
   focusChart: (v) => focusChart({ days: [{ date: '2026-11-30', total: 1, completed: v, focus: 50 }], summary: { averageFocus: v } }),
   achievementItem: (v) => achievementItem({ code: v, name: v, unlocked: true }),
   cardHeader: (v) => cardHeader({ label: v, subtitle: v, code: v }),

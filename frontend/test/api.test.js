@@ -105,6 +105,19 @@ describe('cliente da API', () => {
     ]);
   });
 
+  it('hábitos: listar, criar só com os campos permitidos e excluir com id codificado', async () => {
+    const { fn, calls } = fakeFetch([{ body: { habits: [] } }, { status: 201, body: {} }, { status: 204 }]);
+    const api = createApi({ fetchFn: fn, storage: memoryStorage() });
+    await api.habits();
+    await api.createHabit({ title: 'Ler', effort: 'light', weekdays: [1], extra: 'ignorado' });
+    await api.deleteHabit('a/b');
+    assert.deepEqual(calls.map((c) => [c.method, c.url, c.body && JSON.parse(c.body)]), [
+      ['GET', '/api/habits', undefined],
+      ['POST', '/api/habits', { title: 'Ler', effort: 'light', weekdays: [1] }],
+      ['DELETE', '/api/habits/a%2Fb', undefined],
+    ]);
+  });
+
   it('logout apaga o token mesmo se a API falhar', async () => {
     const storage = memoryStorage();
     storage.setItem('mirror.token', 'abc');

@@ -122,6 +122,48 @@
   color: var(--blue);
 }
 
+.task__habit {
+  color: var(--effort-light);
+}
+
+/* ---------- Hábito ---------- */
+.weekday-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.weekday-picker__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.habit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 13px var(--space-3);
+  border: 1px solid transparent;
+}
+
+.habit:hover {
+  background: var(--panel-hover);
+  border-color: var(--line);
+}
+
+@media (hover: hover) {
+  .habit .btn--delete {
+    opacity: 0;
+  }
+
+  .habit:hover .btn--delete,
+  .habit:focus-within .btn--delete {
+    opacity: 1;
+  }
+}
+
 .task__actions {
   display: flex;
   align-items: center;

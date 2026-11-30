@@ -34,6 +34,7 @@ export const taskItem = (task, { editing = false, readOnly = false } = {}) => ht
       <p class="task__meta">
         ${effortTag(task.effort)}${separator}<span>${task.xp} IMP</span>${separator}<span>+${task.completed ? task.earnedXp : task.xp} XP</span>
         ${task.quick ? html`${separator}<span class="task__quick">QUICK</span>` : ''}
+        ${task.habitId ? html`${separator}<span class="task__habit">HÁBITO</span>` : ''}
       </p>
     </div>
     ${readOnly ? '' : html`<div class="task__actions">
