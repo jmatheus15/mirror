@@ -34,9 +34,12 @@ Todas as respostas são JSON. Rotas com 🔒 exigem `Authorization: Bearer <toke
 | POST | `/api/auth/login` | `{email, password}` | `200 {token, user}` · 401 · 429 |
 | POST | `/api/auth/logout` 🔒 | — | `204` |
 | GET | `/api/me` 🔒 | — | `200 {user}` |
+| PATCH | `/api/me` 🔒 | `{name?, timezone?}` (ao menos um) | `200 {user}` · 409 fuso trocado há menos de 24 h |
+| PUT | `/api/me/password` 🔒 | `{currentPassword, newPassword (8–128)}` | `204` (encerra as outras sessões) · 403 senha errada · 429 |
+| DELETE | `/api/me` 🔒 | `{password}` | `204` (apaga conta, sessões e tarefas) · 403 · 429 |
 | GET | `/api/tasks?status=all\|pending\|completed` 🔒 | — | `200 {date, tasks[]}` (só hoje) |
 | POST | `/api/tasks` 🔒 | `{title (1–120), effort: light\|medium\|heavy}` | `201 task` |
-| PATCH | `/api/tasks/:id` 🔒 | `{completed: boolean}` | `200 task` · 404 · 409 tarefa de outro dia |
+| PATCH | `/api/tasks/:id` 🔒 | `{title?, completed?}` (ao menos um) | `200 task` · 404 · 409 tarefa de outro dia |
 | DELETE | `/api/tasks/:id` 🔒 | — | `204` · 404 |
 | GET | `/api/dashboard` 🔒 | — | `200 {user, date, efforts, today, progress, streak, week[], achievements[], statistics}` |
 

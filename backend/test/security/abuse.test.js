@@ -16,6 +16,18 @@ describe('segurança: força bruta e enumeração', async () => {
   });
 });
 
+describe('segurança: força bruta na senha atual', async () => {
+  const app = await startApp({ authRateLimit: 2 });
+
+  it('troca de senha e exclusão de conta têm rate limit', async () => {
+    const { token } = await app.register();
+    const change = () => app.api('PUT', '/api/me/password', { token, body: { currentPassword: 'chute', newPassword: 'nova-senha-123' } });
+    const remove = () => app.api('DELETE', '/api/me', { token, body: { password: 'chute' } });
+    assert.deepEqual([(await change()).status, (await change()).status, (await change()).status], [403, 403, 429]);
+    assert.deepEqual([(await remove()).status, (await remove()).status, (await remove()).status], [403, 403, 429]);
+  });
+});
+
 describe('segurança: rate limit atrás de proxy', async () => {
   const body = { email: 'alvo@teste.com', password: 'chute-errado' };
   const login = (app, forwardedFor) =>
@@ -98,6 +110,13 @@ describe('segurança: mass assignment', async () => {
     const { body: task } = await app.api('POST', '/api/tasks', { token, body: { title: 't', effort: 'light' } });
     const patch = await app.api('PATCH', `/api/tasks/${task.id}`, { token, body: { completed: true, title: 'novo', effort: 'heavy' } });
     assert.equal(patch.status, 400);
+  });
+
+  it('perfil não deixa trocar e-mail, id, senha ou papel', async () => {
+    const { token } = await app.register();
+    for (const body of [{ email: 'outro@x.com' }, { id: 1 }, { password: 'nova-senha-123' }, { role: 'admin' }, { name: 'ok', timezone_changed_at: 0 }]) {
+      assert.equal((await app.api('PATCH', '/api/me', { token, body })).status, 400, JSON.stringify(body));
+    }
   });
 
   it('cadastro não aceita campos extras (ex.: papel de admin)', async () => {

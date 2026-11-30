@@ -57,6 +57,20 @@ describe('segurança: injeção', async () => {
     assert.ok(app.db.prepare('SELECT COUNT(*) AS n FROM users').get().n >= 2);
   });
 
+  it('SQL injection e XSS no nome do perfil e no título editado viram texto', async () => {
+    const { token } = await app.register();
+    for (const payload of [...SQL_PAYLOADS, ...XSS_PAYLOADS]) {
+      const profile = await app.api('PATCH', '/api/me', { token, body: { name: payload } });
+      // Nome tem no máximo 60 caracteres: acima disso a validação recusa antes do banco.
+      if (payload.length > 60) assert.equal(profile.status, 400);
+      else assert.equal(profile.body.user.name, payload);
+    }
+    const { body: task } = await app.api('POST', '/api/tasks', { token, body: { title: 'x', effort: 'light' } });
+    const renamed = await app.api('PATCH', `/api/tasks/${task.id}`, { token, body: { title: SQL_PAYLOADS[1] } });
+    assert.equal(renamed.body.title, SQL_PAYLOADS[1]);
+    assert.ok(app.db.prepare('SELECT COUNT(*) AS n FROM tasks').get().n > 0, 'tabela tasks continua existindo');
+  });
+
   it('XSS armazenado: a API devolve o texto cru, como JSON e com nosniff', async () => {
     const { token } = await app.register();
     for (const title of XSS_PAYLOADS) {

@@ -21,3 +21,4 @@ Cada arquivo registra uma decisão: contexto, decisão, alternativas e consequê
 | [0015](0015-migracoes-versionadas.md) | Migrações de banco versionadas | Aceita |
 | [0016](0016-ci-e-protecao-da-main.md) | CI no GitHub Actions e proteção da `main` | Aceita |
 | [0017](0017-deploy-atras-de-proxy.md) | Deploy atrás de proxy, HSTS e backup | Aceita |
+| [0018](0018-perfil-conta-e-edicao.md) | Perfil, conta e edição de tarefas | Aceita |

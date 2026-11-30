@@ -49,3 +49,9 @@ export function validate(input, schema) {
   if (Object.keys(errors).length) throw new BadRequestError('Dados inválidos.', { fields: errors });
   return output;
 }
+
+/** Para PATCH: todos os campos são opcionais, mas ao menos um precisa vir. */
+export function requireAtLeastOne(data) {
+  if (!Object.keys(data).length) throw new BadRequestError('Envie ao menos um campo para alterar.');
+  return data;
+}

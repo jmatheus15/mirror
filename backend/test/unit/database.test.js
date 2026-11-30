@@ -39,10 +39,22 @@ describe('migrações', () => {
     db.close();
   });
 
+  it('migração 2 adiciona timezone_changed_at sem apagar dados', () => {
+    const file = path.join(tempDir(), 'v1.db');
+    openDatabase(file, MIGRATIONS.slice(0, 1)).exec(
+      "INSERT INTO users (name, email, password_hash, timezone, created_at) VALUES ('Caio', 'c@c.com', 'x', 'UTC', 1)",
+    );
+    const db = openDatabase(file);
+    const row = db.prepare('SELECT name, timezone_changed_at FROM users').get();
+    assert.equal(row.name, 'Caio');
+    assert.equal(row.timezone_changed_at, null);
+    db.close();
+  });
+
   it('migração com erro é desfeita inteira e a versão não muda', () => {
     const db = openDatabase();
     const broken = [...MIGRATIONS, 'CREATE TABLE parcial (x); INSERT INTO tabela_que_nao_existe VALUES (1);'];
-    assert.throws(() => migrate(db, broken), /Migração 2 falhou/);
+    assert.throws(() => migrate(db, broken), new RegExp(`Migração ${MIGRATIONS.length + 1} falhou`));
     assert.equal(schemaVersion(db), MIGRATIONS.length);
     assert.ok(!tables(db).includes('parcial'));
   });

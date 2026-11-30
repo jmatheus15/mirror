@@ -42,6 +42,9 @@ export const MIGRATIONS = Object.freeze([
 
   CREATE INDEX IF NOT EXISTS tasks_user_date ON tasks (user_id, date);
   `,
+
+  // 2 — quando o fuso foi trocado pela última vez; limita a uma troca por 24 h (ADR 0018).
+  'ALTER TABLE users ADD COLUMN timezone_changed_at INTEGER;',
 ]);
 
 export const schemaVersion = (db) => db.prepare('PRAGMA user_version').get().user_version;
