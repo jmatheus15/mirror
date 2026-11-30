@@ -91,6 +91,8 @@ No topo: marca, navegação **PAINEL / HÁBITOS / HISTÓRICO**, nome da pessoa e
 
 **PERFIL** abre um diálogo para trocar nome e fuso horário, trocar a senha (encerra as outras sessões) e excluir a conta (pede a senha; apaga tudo, sem volta) — [ADR 0018](adr/0018-perfil-conta-e-edicao.md).
 
+No mesmo diálogo, **SEUS DADOS**: **BAIXAR MEUS DADOS** gera um arquivo `.json` com hábitos e tarefas; **IMPORTAR** restaura esse arquivo numa conta sem tarefas nem hábitos (por exemplo, uma conta nova) — [ADR 0021](adr/0021-exportar-importar.md).
+
 ## 7. Regras do jogo
 
 Todas em `backend/src/domain/game.js` e cobertas por testes ([ADR 0005](adr/0005-regras-no-servidor-estado-derivado.md)).
@@ -110,12 +112,23 @@ Todas em `backend/src/domain/game.js` e cobertas por testes ([ADR 0005](adr/0005
 - **Remover:** tarefa pendente removida conta como **abandono**; tarefa concluída removida sai do XP.
 - **Metas alcançadas:** total de dias de sucesso.
 
-| Conquista | Condição |
+- **Maior sequência:** o maior streak já feito (aparece na telemetria). As conquistas de sequência usam esse valor, então não somem quando o streak atual quebra.
+
+| Conquista | Como desbloquear |
 |---|---|
-| 01 PRIMEIRO PASSO | 1 tarefa concluída |
-| 02 CONSISTÊNCIA | Streak ≥ 3 |
-| 03 FOCO | 10 tarefas concluídas |
-| 04 EVOLUÇÃO | Nível ≥ 5 |
+| 01 PRIMEIRO PASSO | Concluir 1 tarefa |
+| 02 CONSISTÊNCIA | 3 dias de sucesso seguidos |
+| 03 FOCO | Concluir 10 tarefas |
+| 04 EVOLUÇÃO | Nível 5 |
+| 05 MARATONA | 7 dias de sucesso seguidos |
+| 06 RELÂMPAGO | 10 ações rápidas (QUICK) |
+| 07 PESO PESADO | Concluir 10 tarefas pesadas |
+| 08 RITUAL | Concluir 30 tarefas de hábitos |
+| 09 INABALÁVEL | 30 dias de sucesso seguidos |
+| 10 CENTURIÃO | Concluir 100 tarefas |
+| 11 MESTRE | Nível 10 |
+
+Cada conquista mostra a dica na tela ([ADR 0022](adr/0022-conquistas.md)).
 
 ## 8. Arquitetura
 

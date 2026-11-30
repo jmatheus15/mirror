@@ -1,7 +1,7 @@
 import { html } from '../core/html.js';
 
 /** Campo de texto com estilo de terminal. */
-export function input({ name, type = 'text', id = name, value = '', placeholder = '', autocomplete = 'off', required = false, minlength, maxlength }) {
+export function input({ name, type = 'text', id = name, value = '', placeholder = '', autocomplete = 'off', required = false, minlength, maxlength, accept }) {
   return html`<input
     class="input"
     id="${id}"
@@ -13,6 +13,7 @@ export function input({ name, type = 'text', id = name, value = '', placeholder 
     ${required ? html`required` : ''}
     ${minlength ? html`minlength="${minlength}"` : ''}
     ${maxlength ? html`maxlength="${maxlength}"` : ''}
+    ${accept ? html`accept="${accept}"` : ''}
   >`;
 }
 

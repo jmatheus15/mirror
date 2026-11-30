@@ -61,6 +61,8 @@ export function createApi({ fetchFn = globalThis.fetch.bind(globalThis), storage
       await request('DELETE', '/api/me', { password });
       storage.removeItem(TOKEN_KEY);
     },
+    exportData: () => request('GET', '/api/me/export'),
+    importData: (file) => request('POST', '/api/me/import', file),
     dashboard: () => request('GET', '/api/dashboard'),
     tasks: (status = 'all', date) => request('GET', `/api/tasks?${new URLSearchParams({ status, ...(date && { date }) })}`),
     habits: () => request('GET', '/api/habits'),

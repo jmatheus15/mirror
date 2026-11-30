@@ -229,10 +229,26 @@
   border: 1px solid var(--line-strong);
 }
 
+.achievement__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 .achievement__name {
   color: var(--dim);
   font-size: 11px;
   letter-spacing: 0.05em;
+}
+
+.achievement__hint {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.achievement--unlocked .achievement__hint {
+  color: var(--dim);
 }
 
 .achievement--unlocked {

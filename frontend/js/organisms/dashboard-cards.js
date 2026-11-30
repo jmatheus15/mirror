@@ -95,7 +95,9 @@ export class CycleCard extends CardElement {
 export class AchievementsCard extends CardElement {
   static label = 'REGISTRO';
   static subtitle = 'Marcos de consistência.';
-  static code = 'ACH';
+  code(data) {
+    return data ? `${data.achievements.filter((a) => a.unlocked).length} / ${data.achievements.length}` : '';
+  }
 
   body({ achievements }) {
     return html`<ul class="achievements">${achievements.map(achievementItem)}</ul>`;
@@ -106,9 +108,10 @@ export class TelemetryCard extends CardElement {
   static label = 'TELEMETRIA';
   static code = 'LIVE';
 
-  body({ statistics }) {
+  body({ statistics, bestStreak }) {
     return html`
       <div class="stack">
+        ${statRow({ name: 'Maior sequência', value: `${bestStreak}D` })}
         ${statRow({ name: 'Ações rápidas', value: statistics.quickActions })}
         ${statRow({ name: 'Metas alcançadas', value: statistics.goalsReached })}
         ${statRow({ name: 'Tarefas abandonadas', value: statistics.abandoned })}

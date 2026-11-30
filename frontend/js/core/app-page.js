@@ -2,6 +2,7 @@ import { html } from './html.js';
 import { BaseElement } from './base-element.js';
 import { errorText } from './copy.js';
 import { api } from './session.js';
+import { readJsonFile, saveJson } from './files.js';
 import '../organisms/app-header.js';
 import '../organisms/profile-dialog.js';
 
@@ -21,6 +22,15 @@ export class AppPage extends BaseElement {
       await api.changePassword(detail.currentPassword, detail.newPassword);
       this.dialog.resetForm('password');
     }, 'Senha alterada. As outras sessões foram encerradas.'));
+    this.addEventListener('profile:export', () => this.runInDialog(async () => {
+      const file = await api.exportData();
+      saveJson(file, `mirror-${file.exportedAt.slice(0, 10)}.json`);
+    }, 'Arquivo baixado.', { refresh: false }));
+    this.addEventListener('profile:import', ({ detail }) => this.runInDialog(async () => {
+      const { imported } = await api.importData(await readJsonFile(detail.file));
+      this.dialog.resetForm('import');
+      this.dialog.showMessage(`Importados: ${imported.tasks} tarefas e ${imported.habits} hábitos.`);
+    }));
     this.addEventListener('profile:delete', ({ detail }) => this.runInDialog(async () => {
       await api.deleteAccount(detail.password);
       this.emit('session:end');

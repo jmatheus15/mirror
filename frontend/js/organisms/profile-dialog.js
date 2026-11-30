@@ -12,7 +12,8 @@ function timeZones(current) {
 
 /**
  * Diálogo de perfil (<dialog> nativo: foco preso, Esc fecha, acessível).
- * Emite: profile:save { name, timezone } · profile:password { currentPassword, newPassword } · profile:delete { password }.
+ * Emite: profile:save { name, timezone } · profile:password { currentPassword, newPassword } ·
+ * profile:export · profile:import { file } · profile:delete { password }.
  */
 export class ProfileDialog extends BaseElement {
   static initialData = { user: null };
@@ -20,9 +21,10 @@ export class ProfileDialog extends BaseElement {
   constructor() {
     super();
     this.on('click', '[data-action="close"]', () => this.close());
+    this.on('click', '[data-action="export"]', () => this.emit('profile:export'));
     this.on('submit', 'form[data-form]', (form, event) => {
       event.preventDefault();
-      const values = Object.fromEntries(new FormData(form));
+      const values = Object.fromEntries(new FormData(form)); // no import, values.file é o File escolhido
       if (form.dataset.form === 'delete' && !confirm('Excluir a conta e todas as tarefas? Isso não tem volta.')) return;
       this.showMessage('');
       this.emit(`profile:${form.dataset.form}`, values);
@@ -55,6 +57,16 @@ export class ProfileDialog extends BaseElement {
               ${caption('As outras sessões abertas serão encerradas.')}
               ${button({ type: 'submit', variant: 'system', text: 'TROCAR SENHA' })}
             </form>
+
+            <div class="stack dialog__section">
+              ${label('SEUS DADOS')}
+              ${caption('Baixe tudo em JSON. Importar só funciona numa conta sem tarefas nem hábitos.')}
+              ${button({ variant: 'system', action: 'export', text: 'BAIXAR MEUS DADOS (JSON)' })}
+              <form class="stack" data-form="import">
+                ${formField({ text: 'Arquivo para importar', name: 'file', id: 'profile-import', type: 'file', accept: 'application/json,.json', required: true })}
+                ${button({ type: 'submit', variant: 'system', text: 'IMPORTAR' })}
+              </form>
+            </div>
 
             <form class="stack dialog__section dialog__section--danger" data-form="delete">
               ${label('EXCLUIR CONTA')}
