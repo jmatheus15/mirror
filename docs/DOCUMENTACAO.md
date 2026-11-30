@@ -56,6 +56,8 @@ mirror/
 
 ## 5. Como executar
 
+Em produção: **https://mirror-lovat-psi.vercel.app** ([docs/DEPLOY.md](DEPLOY.md)). Localmente:
+
 ```powershell
 npm start
 ```
