@@ -92,6 +92,19 @@ describe('cliente da API', () => {
     assert.equal(api.hasSession(), false, 'excluir a conta apaga o token');
   });
 
+  it('histórico e tarefas por data montam a query string com segurança', async () => {
+    const { fn, calls } = fakeFetch([{ body: {} }, { body: {} }, { body: {} }]);
+    const api = createApi({ fetchFn: fn, storage: memoryStorage() });
+    await api.history(7);
+    await api.tasks('all', '2026-11-29');
+    await api.tasks('all', '2026-11-29&status=x');
+    assert.deepEqual(calls.map((c) => c.url), [
+      '/api/history?days=7',
+      '/api/tasks?status=all&date=2026-11-29',
+      '/api/tasks?status=all&date=2026-11-29%26status%3Dx',
+    ]);
+  });
+
   it('logout apaga o token mesmo se a API falhar', async () => {
     const storage = memoryStorage();
     storage.setItem('mirror.token', 'abc');

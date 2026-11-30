@@ -36,6 +36,12 @@ export function diagnosticText({ cycle, pending }) {
 
 export const pad = (n, size = 2) => String(n).padStart(size, '0');
 
+/** "2026-11-30" → "30/11" (ou "30/11/2026" com o ano). */
+export function formatDate(date, withYear = false) {
+  const [year, month, day] = String(date).split('-');
+  return withYear ? `${day}/${month}/${year}` : `${day}/${month}`;
+}
+
 const FIELD_LABELS = Object.freeze({
   name: 'Nome',
   email: 'E-mail',

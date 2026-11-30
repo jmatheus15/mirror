@@ -161,6 +161,32 @@
   height: 64px;
 }
 
+.app-header__nav {
+  display: flex;
+  gap: var(--space-5);
+  margin-right: auto;
+}
+
+/* Celular: navegação vai para a segunda linha e o nome some (fica no perfil). */
+@media (max-width: 720px) {
+  .app-header__bar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 64px;
+    padding-block: var(--space-3);
+    row-gap: var(--space-2);
+  }
+
+  .app-header__nav {
+    order: 3;
+    width: 100%;
+  }
+
+  .app-header__name {
+    display: none;
+  }
+}
+
 .app-header__user {
   display: flex;
   align-items: center;
@@ -199,6 +225,128 @@
 
 .page-error:not(:empty) {
   margin-top: var(--space-5);
+}
+
+/* ---------- Histórico ---------- */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+
+@media (min-width: 720px) {
+  .summary-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.chart {
+  margin: 0;
+}
+
+.chart__plot {
+  position: relative;
+  height: 180px;
+  padding-left: 40px;
+}
+
+.chart__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart__tick {
+  position: absolute;
+  left: 0;
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  transform: translateY(-50%);
+}
+
+.chart__tick--top { top: 0; }
+.chart__tick--mid { top: 50%; }
+
+.chart__grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.chart__baseline {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.chart__hit {
+  fill: transparent;
+}
+
+.chart__day:hover .chart__hit {
+  fill: rgba(148, 163, 184, 0.08);
+}
+
+.chart__bar {
+  fill: var(--blue);
+}
+
+.chart__day:hover .chart__bar {
+  fill: var(--blue-soft);
+}
+
+.chart__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  padding-left: 40px;
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table thead th {
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.table tbody th {
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.table td {
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.table tr.is-selected {
+  background: var(--blue-wash);
 }
 
 /* ---------- Diálogo de perfil ---------- */

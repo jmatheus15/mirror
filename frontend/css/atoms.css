@@ -128,7 +128,8 @@
   border-color: var(--blue);
 }
 
-.btn--check[aria-pressed='true'] {
+.btn--check[aria-pressed='true'],
+.btn--check.is-done {
   color: var(--bg-deep);
   background: var(--blue);
   border-color: var(--blue);
@@ -227,6 +228,52 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.btn--ghost[aria-pressed='true'] {
+  color: var(--blue-soft);
+  border-color: rgba(0, 163, 255, 0.5);
+}
+
+/* ---------- Link de navegação ---------- */
+.nav-link {
+  padding: var(--space-2) 0;
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.nav-link:hover {
+  color: var(--text-label);
+}
+
+.nav-link[aria-current='page'] {
+  color: var(--text);
+  border-bottom-color: var(--blue);
+}
+
+/* ---------- Status (cor + texto) ---------- */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--faint);
+}
+
+.status--success::before { background: var(--blue); }
+.status--failed::before { background: var(--line-strong); }
+.status--pending::before { background: var(--muted); }
 
 /* ---------- Barra de progresso (<progress> nativo) ---------- */
 .progress {
