@@ -14,6 +14,8 @@ export const SECURITY_HEADERS = Object.freeze({
     "form-action 'self'",
     "frame-ancestors 'none'",
   ].join('; '),
+  // Navegadores ignoram HSTS em HTTP puro (localhost); em produção com HTTPS ele força HTTPS por 1 ano.
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',

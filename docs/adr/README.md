@@ -17,3 +17,6 @@ Cada arquivo registra uma decisão: contexto, decisão, alternativas e consequê
 | [0011](0011-seguranca-e-testes-de-regressao.md) | Testes de regressão e suíte de ataques | Aceita |
 | [0012](0012-postman.md) | Coleção Postman versionada | Aceita |
 | [0013](0013-mudancas-de-comportamento.md) | Mudanças de comportamento | Aceita |
+| [0015](0015-migracoes-versionadas.md) | Migrações de banco versionadas | Aceita |
+| [0016](0016-ci-e-protecao-da-main.md) | CI no GitHub Actions e proteção da `main` | Aceita |
+| [0017](0017-deploy-atras-de-proxy.md) | Deploy atrás de proxy, HSTS e backup | Aceita |

@@ -16,10 +16,10 @@ let counter = 0;
  * Sobe o app de verdade numa porta aleatória, com banco em memória e relógio controlado.
  * Fecha sozinho no fim do arquivo de teste.
  */
-export async function startApp({ now = NOON_SAO_PAULO, authRateLimit = 1000, apiRateLimit = 100_000 } = {}) {
+export async function startApp({ now = NOON_SAO_PAULO, authRateLimit = 1000, apiRateLimit = 100_000, trustProxy = false } = {}) {
   let clock = now;
   const db = openDatabase();
-  const handler = createApp({ db, now: () => clock, staticDir: STATIC_FIXTURE, authRateLimit, apiRateLimit });
+  const handler = createApp({ db, now: () => clock, staticDir: STATIC_FIXTURE, authRateLimit, apiRateLimit, trustProxy });
   const server = createServer(handler);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;

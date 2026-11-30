@@ -16,6 +16,35 @@ describe('segurança: força bruta e enumeração', async () => {
   });
 });
 
+describe('segurança: rate limit atrás de proxy', async () => {
+  const body = { email: 'alvo@teste.com', password: 'chute-errado' };
+  const login = (app, forwardedFor) =>
+    app.api('POST', '/api/auth/login', { body, headers: forwardedFor ? { 'X-Forwarded-For': forwardedFor } : {} });
+
+  it('sem TRUST_PROXY, X-Forwarded-For forjado não burla o limite', async () => {
+    const app = await startApp({ authRateLimit: 2 });
+    const statuses = [];
+    for (let i = 0; i < 4; i += 1) statuses.push((await login(app, `10.0.0.${i}`)).status);
+    assert.deepEqual(statuses, [401, 401, 429, 429]);
+  });
+
+  it('com TRUST_PROXY, cada cliente real tem o próprio limite', async () => {
+    const app = await startApp({ authRateLimit: 2, trustProxy: true });
+    assert.equal((await login(app, '203.0.113.1')).status, 401);
+    assert.equal((await login(app, '203.0.113.1')).status, 401);
+    assert.equal((await login(app, '203.0.113.1')).status, 429);
+    assert.equal((await login(app, '203.0.113.2')).status, 401, 'outro cliente não é bloqueado');
+  });
+
+  it('com TRUST_PROXY, itens forjados antes do IP do proxy são ignorados', async () => {
+    const app = await startApp({ authRateLimit: 2, trustProxy: true });
+    const statuses = [];
+    // O atacante varia o primeiro item; o proxy sempre acrescenta o IP real no fim.
+    for (let i = 0; i < 4; i += 1) statuses.push((await login(app, `1.2.3.${i}, 198.51.100.7`)).status);
+    assert.deepEqual(statuses, [401, 401, 429, 429]);
+  });
+});
+
 describe('segurança: enumeração de usuários', async () => {
   const app = await startApp();
 
