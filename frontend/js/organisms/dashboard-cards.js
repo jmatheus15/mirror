@@ -10,30 +10,32 @@ import { weekDay } from '../molecules/week-day.js';
 import { achievementItem } from '../molecules/achievement-item.js';
 
 export class PerformanceCard extends CardElement {
-  static label = 'PERFORMANCE';
-  static subtitle = 'Estado operacional';
-  static code = '01';
+  static label = 'DESEMPENHO DO DIA';
+  static subtitle = 'Quanto do dia você já concluiu.';
+  static code = 'HOJE';
 
   body({ today, streak }) {
+    // Antes da primeira tarefa não há o que medir: "—" em vez de 0% de foco e 100% pendente.
+    const empty = today.total === 0;
     return html`
       <div class="performance__head">
-        ${metric({ name: 'DESEMPENHO', value: html`${today.focus}<small>%</small>`, size: 'xl' })}
-        ${metric({ name: 'PROCRASTINAÇÃO', value: today.resistance, size: 'lg' })}
+        ${metric({ name: 'FOCO', value: empty ? '—' : html`${today.focus}<small>%</small>`, size: 'xl' })}
+        ${metric({ name: 'PENDENTE', value: empty ? '—' : html`${today.resistance}<small>%</small>`, size: 'lg' })}
       </div>
-      ${progressBar({ value: today.focus, ariaLabel: `Desempenho: ${today.focus}%` })}
+      ${progressBar({ value: today.focus, ariaLabel: `Foco do dia: ${today.focus}%` })}
       <div class="scale" aria-hidden="true"><span>0</span><span>100</span></div>
       <div class="metric-grid">
         ${metric({ name: 'TAREFAS', value: pad(today.total) })}
         ${metric({ name: 'CONCLUÍDAS', value: pad(today.completed) })}
-        ${metric({ name: 'IMPACTO', value: pad(today.impact, 3) })}
-        ${metric({ name: 'STREAK', value: `${streak}D` })}
+        ${metric({ name: 'XP BASE', value: pad(today.impact, 3) })}
+        ${metric({ name: 'SEQUÊNCIA', value: `${streak}D` })}
       </div>`;
   }
 }
 
 export class ProgressionCard extends CardElement {
   static label = 'PROGRESSÃO';
-  static subtitle = 'Calibragem de experiência';
+  static subtitle = 'XP que falta para o próximo nível.';
   static code = 'XP';
 
   body({ progress }) {
@@ -52,22 +54,22 @@ export class ProgressionCard extends CardElement {
 }
 
 export class DiagnosticCard extends CardElement {
-  static label = 'DIAGNÓSTICO';
-  static code = 'AUTO';
+  static label = 'RESUMO';
+  static code = 'AGORA';
 
   body({ today }) {
     const [main, sub] = diagnosticText(today);
     return html`
       <div class="stack" aria-live="polite">
-        ${diagnosticLine({ code: 'SYS.01', text: main })}
-        ${diagnosticLine({ code: 'SYS.02', text: sub })}
+        ${diagnosticLine({ code: 'SITUAÇÃO', text: main })}
+        ${diagnosticLine({ code: 'PRÓXIMO PASSO', text: sub })}
       </div>`;
   }
 }
 
 export class WeekCard extends CardElement {
   static label = 'CICLO SEMANAL';
-  static subtitle = 'Consistência operacional';
+  static subtitle = 'Dias com todas as tarefas concluídas.';
   static code = '07D';
 
   body({ week }) {
@@ -79,8 +81,8 @@ export class WeekCard extends CardElement {
 }
 
 export class CycleCard extends CardElement {
-  static label = 'STATUS DO CICLO';
-  static subtitle = 'Leitura atual do sistema.';
+  static label = 'STATUS DO DIA';
+  static subtitle = 'Como está o seu dia agora.';
 
   body({ today }) {
     const { title, description } = cycleText(today);
@@ -93,8 +95,8 @@ export class CycleCard extends CardElement {
 }
 
 export class AchievementsCard extends CardElement {
-  static label = 'REGISTRO';
-  static subtitle = 'Marcos de consistência.';
+  static label = 'CONQUISTAS';
+  static subtitle = 'Marcos desbloqueados pelo uso.';
   code(data) {
     return data ? `${data.achievements.filter((a) => a.unlocked).length} / ${data.achievements.length}` : '';
   }
@@ -105,8 +107,8 @@ export class AchievementsCard extends CardElement {
 }
 
 export class TelemetryCard extends CardElement {
-  static label = 'TELEMETRIA';
-  static code = 'LIVE';
+  static label = 'ESTATÍSTICAS';
+  static code = 'TOTAL';
 
   body({ statistics, bestStreak }) {
     return html`

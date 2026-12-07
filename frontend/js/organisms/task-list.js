@@ -7,7 +7,7 @@ import { filterTabs } from '../molecules/filter-tabs.js';
 import { taskItem } from '../molecules/task-item.js';
 
 const EMPTY = {
-  all: ['Nenhuma tarefa registrada.', 'Defina uma tarefa para iniciar o ciclo.'],
+  all: ['Nenhuma tarefa ainda.', 'Crie uma tarefa acima. Concluir em até 1 hora vale XP em dobro (QUICK).'],
   pending: ['Nenhuma tarefa pendente.', 'Tudo em dia por aqui.'],
   completed: ['Nenhuma tarefa concluída ainda.', 'Marque uma tarefa para ela aparecer aqui.'],
 };
@@ -17,8 +17,8 @@ const EMPTY = {
  * Emite: task:toggle { id, completed } · task:rename { id, title } · task:delete { id } · filter:change { filter }.
  */
 export class TaskList extends CardElement {
-  static label = 'TAREFAS ATIVAS';
-  static subtitle = 'Execução do ciclo atual.';
+  static label = 'TAREFAS DE HOJE';
+  static subtitle = 'Marque o quadrado ao concluir. Em até 1 hora, o XP dobra.';
 
   #editingId = null;
 
@@ -49,7 +49,7 @@ export class TaskList extends CardElement {
   }
 
   code(data) {
-    return data ? `${pad(data.counts.pending)} ATIVAS` : '';
+    return data ? `${pad(data.counts.pending)} A FAZER` : '';
   }
 
   body({ tasks, filter, counts }) {

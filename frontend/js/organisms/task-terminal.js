@@ -7,7 +7,7 @@ import { input } from '../atoms/field.js';
 import { label } from '../atoms/text.js';
 import { effortSelector } from '../molecules/effort-selector.js';
 
-const NO_EFFORT = 'NÃO DEFINIDA';
+const NO_EFFORT = 'ESCOLHA UMA';
 
 /**
  * Terminal de criação: título + dificuldade. Recebe { efforts } uma vez; depois guarda o próprio
@@ -18,9 +18,9 @@ const NO_EFFORT = 'NÃO DEFINIDA';
  * extraFields() acrescenta campos ao formulário; extraValues() devolve dados extras ou null para cancelar.
  */
 export class TaskTerminal extends CardElement {
-  static label = 'TERMINAL DE TAREFAS';
-  static subtitle = 'Transforme intenção em execução.';
-  static code = 'INPUT';
+  static label = 'NOVA TAREFA';
+  static subtitle = 'Escreva, escolha a dificuldade e aperte Enter.';
+  static code = 'ENTER';
   static event = 'task:create';
   static submitText = 'INICIAR TAREFA';
   static placeholder = 'Digite a próxima tarefa…';

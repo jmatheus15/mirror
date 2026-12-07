@@ -37,7 +37,7 @@ export class LoginForm extends BaseElement {
           ${isRegister ? formField({ text: 'Nome', name: 'name', autocomplete: 'name', required: true, maxlength: 60 }) : ''}
           ${formField({ text: 'E-mail', name: 'email', type: 'email', autocomplete: 'email', required: true, maxlength: 254 })}
           ${formField({
-            text: 'Senha',
+            text: isRegister ? 'Senha (mínimo de 8 caracteres)' : 'Senha',
             name: 'password',
             type: 'password',
             autocomplete: isRegister ? 'new-password' : 'current-password',

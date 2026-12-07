@@ -72,19 +72,19 @@ Roda todos os testes (backend, front e segurança).
 
 ## 6. Interface
 
-Em telas grandes, grade de 3 colunas (3 · 6 · 3). No celular, os blocos empilham e o terminal de tarefas vem primeiro.
+Em telas grandes, grade de 3 colunas (3 · 6 · 3). No celular, os blocos empilham e NOVA TAREFA vem primeiro. Os textos explicam o que fazer em linguagem direta (revisão de UX após o teste de usabilidade); antes da primeira tarefa do dia, foco e pendente mostram "—".
 
 | Coluna | Bloco | O que mostra |
 |---|---|---|
-| Esquerda | **PERFORMANCE** | Desempenho, procrastinação, tarefas, concluídas, impacto e streak |
+| Esquerda | **DESEMPENHO DO DIA** | Foco e pendente (%), tarefas, concluídas, XP base e sequência |
 | | **PROGRESSÃO** | Nível e barra de XP |
-| | **DIAGNÓSTICO** | Leitura automática do dia |
-| Centro | **TERMINAL DE TAREFAS** | Título + dificuldade (Leve / Média / Pesada) e Enter; horário e descrição opcionais (tarefas com horário aparecem primeiro, em ordem) |
-| | **TAREFAS ATIVAS** | Tarefas de hoje com filtros Todas / Pendentes / Concluídas, concluir, editar o título (lápis; Enter salva, Esc cancela) e remover |
+| | **RESUMO** | Situação do dia e próximo passo |
+| Centro | **NOVA TAREFA** | Título + dificuldade (Leve / Média / Pesada) e Enter; horário e descrição opcionais (tarefas com horário aparecem primeiro, em ordem) |
+| | **TAREFAS DE HOJE** | Tarefas de hoje com filtros Todas / Pendentes / Concluídas, concluir, editar o título (lápis; Enter salva, Esc cancela) e remover |
 | Direita | **CICLO SEMANAL** | Últimos 7 dias: sucesso, não fechado, em andamento ou vazio |
-| | **STATUS DO CICLO** | Aguardando, ciclo iniciado, execução em curso ou ciclo concluído |
-| | **REGISTRO** | 4 conquistas |
-| | **TELEMETRIA** | Ações rápidas, metas alcançadas, tarefas abandonadas |
+| | **STATUS DO DIA** | Aguardando, dia iniciado, em andamento ou dia concluído |
+| | **CONQUISTAS** | 11 conquistas |
+| | **ESTATÍSTICAS** | Maior sequência, ações rápidas, metas alcançadas, tarefas abandonadas |
 
 No topo: marca, navegação **PAINEL / HÁBITOS / HISTÓRICO**, nome da pessoa e os botões **PERFIL** e **SAIR**.
 
