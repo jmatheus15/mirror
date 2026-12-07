@@ -62,6 +62,25 @@ test('cadastro, criar, concluir com QUICK, editar e a sessão sobrevive ao recar
   await expect(list.getByText('Estudar JS e Node', { exact: true })).toBeVisible();
 });
 
+test('tarefa com horário e descrição aparece com os dois e vem antes das sem horário', async ({ page }) => {
+  await signUp(page);
+  await createTask(page, 'Sem horário');
+
+  const terminal = page.locator('mr-task-terminal');
+  await terminal.getByLabel('Título').fill('Prova de cálculo');
+  await terminal.getByLabel('HORÁRIO').fill('08:30');
+  await terminal.getByLabel('DESCRIÇÃO').fill('Sala 12, levar calculadora');
+  await terminal.getByRole('button', { name: /PESADA/ }).click();
+  await terminal.getByLabel('Título').press('Enter');
+
+  const list = page.locator('mr-task-list');
+  await expect(list.getByText('Sala 12, levar calculadora')).toBeVisible();
+  await expect(list.getByText('08:30')).toBeVisible();
+  await expect(list.locator('.task__title').first()).toHaveText('Prova de cálculo');
+  await expect(terminal.getByLabel('HORÁRIO')).toHaveValue('');
+  await expect(terminal.getByLabel('DESCRIÇÃO')).toHaveValue('');
+});
+
 test('XSS no título aparece como texto e não executa', async ({ page }) => {
   await signUp(page);
   let alerted = false;

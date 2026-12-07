@@ -28,6 +28,17 @@ describe('hábitos: componentes', () => {
     assert.match(out, /aria-label="Excluir hábito: Ler"/);
   });
 
+  it('horário e descrição aparecem na tarefa e no hábito só quando existem', () => {
+    const base = { id: 't', title: 'Ler', effort: 'light', xp: 10, earnedXp: 0, completed: false, quick: false };
+    const withDetails = String(taskItem({ ...base, time: '07:30', description: 'Capítulo 3' }));
+    assert.match(withDetails, /task__time">07:30/);
+    assert.match(withDetails, /task__desc">Capítulo 3/);
+    assert.doesNotMatch(String(taskItem({ ...base, time: null, description: null })), /task__time|task__desc/);
+    const habit = String(habitItem({ id: 'h1', title: 'Ler', effort: 'light', weekdays: [1], time: '21:00', description: 'Antes de dormir' }));
+    assert.match(habit, /task__time">21:00/);
+    assert.match(habit, /task__desc">Antes de dormir/);
+  });
+
   it('tarefa gerada por hábito ganha a etiqueta HÁBITO', () => {
     const base = { id: 't', title: 'Ler', effort: 'light', xp: 10, earnedXp: 0, completed: false, quick: false };
     assert.match(String(taskItem({ ...base, habitId: 'h1' })), /task__habit">HÁBITO/);

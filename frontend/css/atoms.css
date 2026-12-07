@@ -391,6 +391,11 @@
   color: var(--dim);
 }
 
+/* O seletor nativo de horário usa ícone e menu escuros, como o resto do tema. */
+.input[type="time"] {
+  color-scheme: dark;
+}
+
 .input:hover {
   border-color: var(--line-strong);
 }

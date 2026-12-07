@@ -31,8 +31,9 @@ export const taskItem = (task, { editing = false, readOnly = false } = {}) => ht
     })}
     <div class="task__content">
       ${editing ? editForm(task) : html`<p class="task__title">${task.title}</p>`}
+      ${task.description ? html`<p class="task__desc">${task.description}</p>` : ''}
       <p class="task__meta">
-        ${effortTag(task.effort)}${separator}<span>${task.xp} IMP</span>${separator}<span>+${task.completed ? task.earnedXp : task.xp} XP</span>
+        ${task.time ? html`<span class="task__time">${task.time}</span>${separator}` : ''}${effortTag(task.effort)}${separator}<span>${task.xp} IMP</span>${separator}<span>+${task.completed ? task.earnedXp : task.xp} XP</span>
         ${task.quick ? html`${separator}<span class="task__quick">QUICK</span>` : ''}
         ${task.habitId ? html`${separator}<span class="task__habit">HÁBITO</span>` : ''}
       </p>

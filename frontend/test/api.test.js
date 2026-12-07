@@ -49,7 +49,7 @@ describe('cliente da API', () => {
   it('erro da API vira mensagem legível; falha de rede também', async () => {
     const { fn } = fakeFetch([{ status: 400, body: { error: 'Dados inválidos.', details: { fields: { title: 'x' } } } }]);
     const api = createApi({ fetchFn: fn });
-    await assert.rejects(api.createTask('', 'light'), { message: 'Dados inválidos.', status: 400 });
+    await assert.rejects(api.createTask({ title: '', effort: 'light' }), { message: 'Dados inválidos.', status: 400 });
 
     const offline = createApi({ fetchFn: async () => { throw new TypeError('rede'); } });
     await assert.rejects(offline.dashboard(), { message: 'Sem conexão com o servidor.', status: 0 });
