@@ -42,6 +42,8 @@ test.afterEach(async ({}, testInfo) => {
 
 test('cadastro, criar, concluir com QUICK, editar e a sessão sobrevive ao recarregar', async ({ page }) => {
   await signUp(page, 'Ana');
+  // Dia sem tarefas não mostra 0% de foco nem 100% pendente.
+  await expect(page.locator('mr-performance-card')).toContainText('—');
   await createTask(page, 'Estudar JS');
 
   await page.getByRole('button', { name: 'Concluir tarefa: Estudar JS' }).click();

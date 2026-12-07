@@ -10,13 +10,13 @@ import { weekDay } from '../js/molecules/week-day.js';
 describe('textos', () => {
   it('status do ciclo', () => {
     assert.equal(cycleText({ cycle: 'idle' }).title, 'AGUARDANDO');
-    assert.equal(cycleText({ cycle: 'active', total: 3, completed: 1 }).description, '1 de 3 tarefas executadas.');
-    assert.equal(cycleText({ cycle: 'done' }).title, 'CICLO CONCLUÍDO');
+    assert.equal(cycleText({ cycle: 'active', total: 3, completed: 1 }).description, '1 de 3 tarefas concluídas.');
+    assert.equal(cycleText({ cycle: 'done' }).title, 'DIA CONCLUÍDO');
   });
 
   it('diagnóstico com singular e plural', () => {
-    assert.equal(diagnosticText({ cycle: 'active', pending: 1 })[1], '1 tarefa aguardando ação.');
-    assert.equal(diagnosticText({ cycle: 'started', pending: 2 })[1], '2 tarefas aguardando ação.');
+    assert.equal(diagnosticText({ cycle: 'active', pending: 1 })[1], 'Falta concluir 1 tarefa.');
+    assert.equal(diagnosticText({ cycle: 'started', pending: 2 })[1], 'Falta concluir 2 tarefas.');
   });
 
   it('pad', () => {

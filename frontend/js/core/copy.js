@@ -28,21 +28,21 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export function cycleText({ cycle, total, completed }) {
   switch (cycle) {
     case 'done':
-      return { title: 'CICLO CONCLUÍDO', description: 'Todas as tarefas foram executadas. O foco foi mantido.' };
+      return { title: 'DIA CONCLUÍDO', description: 'Todas as tarefas de hoje estão feitas.' };
     case 'active':
-      return { title: 'EXECUÇÃO EM CURSO', description: `${completed} de ${plural(total, 'tarefa')} executadas.` };
+      return { title: 'EM ANDAMENTO', description: `${completed} de ${plural(total, 'tarefa')} concluídas.` };
     case 'started':
-      return { title: 'CICLO INICIADO', description: 'As tarefas estão aguardando execução.' };
+      return { title: 'DIA INICIADO', description: 'Conclua uma tarefa para começar a pontuar.' };
     default:
-      return { title: 'AGUARDANDO', description: 'Adicione uma tarefa para iniciar o ciclo.' };
+      return { title: 'AGUARDANDO', description: 'Adicione a primeira tarefa do dia.' };
   }
 }
 
 /** As duas linhas do diagnóstico automático. */
 export function diagnosticText({ cycle, pending }) {
-  if (cycle === 'idle') return ['Aguardando a primeira tarefa.', 'Defina uma tarefa para iniciar.'];
-  if (cycle === 'done') return ['Todas as tarefas foram executadas.', 'Ciclo concluído com foco total.'];
-  return ['Execução parcial detectada.', `${plural(pending, 'tarefa')} aguardando ação.`];
+  if (cycle === 'idle') return ['Nenhuma tarefa hoje.', 'Escreva uma tarefa em NOVA TAREFA e escolha a dificuldade.'];
+  if (cycle === 'done') return ['Todas as tarefas de hoje estão feitas.', 'Amanhã a sequência continua.'];
+  return ['Dia em andamento.', `Falta concluir ${plural(pending, 'tarefa')}.`];
 }
 
 export const pad = (n, size = 2) => String(n).padStart(size, '0');
