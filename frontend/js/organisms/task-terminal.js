@@ -46,6 +46,16 @@ export class TaskTerminal extends CardElement {
           <span class="terminal__prompt" aria-hidden="true">&gt;</span>
           ${input({ name: 'title', id: inputId, placeholder, maxlength: 120 })}
         </div>
+        <div class="terminal__details">
+          <div class="terminal__field">
+            <label class="label" for="${this.localName}-time">HORÁRIO</label>
+            ${input({ name: 'time', type: 'time', id: `${this.localName}-time` })}
+          </div>
+          <div class="terminal__field">
+            <label class="label" for="${this.localName}-description">DESCRIÇÃO</label>
+            ${input({ name: 'description', id: `${this.localName}-description`, placeholder: 'Opcional: detalhes, local, link…', maxlength: 500 })}
+          </div>
+        </div>
         <div class="terminal__row">
           ${label('DIFICULDADE')}
           <span class="terminal__status" data-role="effort-status" aria-live="polite">${NO_EFFORT}</span>
@@ -101,7 +111,12 @@ export class TaskTerminal extends CardElement {
     }
     const extra = this.extraValues();
     if (extra === null) return;
-    this.emit(this.constructor.event, { title, effort: this.#effort, ...extra });
+    // Horário e descrição são opcionais: vazios não vão para a API.
+    const time = this.querySelector('input[name="time"]').value;
+    const description = this.querySelector('input[name="description"]').value.trim();
+    this.emit(this.constructor.event, {
+      title, effort: this.#effort, ...(time && { time }), ...(description && { description }), ...extra,
+    });
   }
 }
 

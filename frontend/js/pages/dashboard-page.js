@@ -14,7 +14,7 @@ export class DashboardPage extends AppPage {
   constructor() {
     super();
     this.addEventListener('task:create', ({ detail }) => this.run(async () => {
-      await api.createTask(detail.title, detail.effort);
+      await api.createTask(detail);
       this.querySelector('mr-task-terminal').reset();
     }));
     this.addEventListener('task:toggle', ({ detail }) => this.run(() => api.setCompleted(detail.id, detail.completed)));
