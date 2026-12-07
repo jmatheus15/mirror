@@ -78,4 +78,17 @@ describe('exportar e importar dados', async () => {
     const res = await app.api('POST', '/api/me/import', { token, body: { format: 'mirror-export', version: 1, habits: [], tasks: [] } });
     assert.equal(res.status, 409);
   });
+
+  it('exporta e importa horário e descrição', async () => {
+    const { token } = await app.register();
+    await app.api('POST', '/api/habits', { token, body: { title: 'Ler', effort: 'light', time: '21:00', description: 'Antes de dormir' } });
+    await app.api('POST', '/api/tasks', { token, body: { title: 'Prova', effort: 'heavy', time: '08:00', description: 'Sala 12' } });
+    const file = (await app.api('GET', '/api/me/export', { token })).body;
+    assert.deepEqual([file.habits[0].time, file.habits[0].description], ['21:00', 'Antes de dormir']);
+
+    const fresh = await app.register();
+    assert.equal((await app.api('POST', '/api/me/import', { token: fresh.token, body: file })).status, 200);
+    const tasks = (await app.api('GET', '/api/tasks', { token: fresh.token })).body.tasks;
+    assert.deepEqual(tasks.map((t) => [t.title, t.time, t.description]), [['Prova', '08:00', 'Sala 12'], ['Ler', '21:00', 'Antes de dormir']]);
+  });
 });

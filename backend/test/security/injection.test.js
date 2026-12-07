@@ -104,4 +104,15 @@ describe('segurança: injeção', async () => {
     assert.match(csp, /script-src 'self'/);
     assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
   });
+
+  it('SQL injection e XSS na descrição viram texto, em tarefas e hábitos', async () => {
+    const { token } = await app.register();
+    for (const description of [...SQL_PAYLOADS, ...XSS_PAYLOADS]) {
+      const task = await app.api('POST', '/api/tasks', { token, body: { title: 't', effort: 'light', description } });
+      assert.equal(task.body.description, description);
+      const habit = await app.api('POST', '/api/habits', { token, body: { title: 'h', effort: 'light', weekdays: [0], description } });
+      assert.equal(habit.body.description, description);
+    }
+    assert.ok((await app.db.get('SELECT COUNT(*) AS n FROM tasks', [])).n > 0, 'tabela tasks continua existindo');
+  });
 });

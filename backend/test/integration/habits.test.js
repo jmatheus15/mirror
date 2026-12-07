@@ -121,4 +121,16 @@ describe('hábitos', async () => {
     for (let i = 0; i < 20; i += 1) await createHabit(token, { title: `h${i}`, effort: 'light', weekdays: [0] });
     assert.equal((await createHabit(token, { title: 'h20', effort: 'light' })).status, 409);
   });
+
+  it('horário e descrição do hábito vão para a tarefa gerada', async () => {
+    const { token } = await app.register();
+    const res = await createHabit(token, { title: 'Correr', effort: 'heavy', time: '06:30', description: '5 km no parque' });
+    assert.equal(res.status, 201);
+    assert.equal(res.body.time, '06:30');
+    assert.equal(res.body.description, '5 km no parque');
+    const [task] = await todayTasks(token);
+    assert.equal(task.time, '06:30');
+    assert.equal(task.description, '5 km no parque');
+    assert.equal((await createHabit(token, { title: 'x', effort: 'light', time: '24:00' })).status, 400);
+  });
 });

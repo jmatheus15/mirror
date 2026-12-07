@@ -101,4 +101,26 @@ describe('tarefas', async () => {
     assert.equal((await app.api('GET', '/api/tasks', { token })).body.tasks.length, 0);
     assert.equal((await app.api('DELETE', `/api/tasks/${task.id}`, { token })).status, 404);
   });
+
+  it('horário e descrição são opcionais e as tarefas com horário vêm primeiro, em ordem', async () => {
+    const { token } = await app.register();
+    const create = (body) => app.api('POST', '/api/tasks', { token, body: { effort: 'light', ...body } });
+    const plain = await create({ title: 'Sem horário' });
+    assert.equal(plain.body.time, null);
+    assert.equal(plain.body.description, null);
+    await create({ title: 'Tarde', time: '15:30', description: '  Revisar o capítulo 3  ' });
+    await create({ title: 'Manhã', time: '07:00', description: '' });
+    const tasks = (await app.api('GET', '/api/tasks', { token })).body.tasks;
+    assert.deepEqual(tasks.map((t) => t.title), ['Manhã', 'Tarde', 'Sem horário']);
+    assert.equal(tasks[1].description, 'Revisar o capítulo 3');
+    assert.equal(tasks[0].description, null, 'descrição vazia vira null');
+  });
+
+  it('horário fora de HH:MM e descrição longa demais dão 400', async () => {
+    const { token } = await app.register();
+    for (const extra of [{ time: '25:00' }, { time: '7:30' }, { time: '07:30:00' }, { time: 730 }, { description: 'x'.repeat(501) }, { description: 5 }]) {
+      const res = await app.api('POST', '/api/tasks', { token, body: { title: 'x', effort: 'light', ...extra } });
+      assert.equal(res.status, 400, JSON.stringify(extra));
+    }
+  });
 });

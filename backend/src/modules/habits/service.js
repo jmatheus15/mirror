@@ -5,10 +5,10 @@ import { weekdayOf } from '../../domain/game.js';
 export const MAX_HABITS = 20;
 
 const SQL = {
-  listOwn: 'SELECT id, title, effort, weekdays, created_at AS createdAt FROM habits WHERE user_id = ? ORDER BY created_at, rowid',
+  listOwn: 'SELECT id, title, effort, weekdays, created_at AS createdAt, time, description FROM habits WHERE user_id = ? ORDER BY created_at, rowid',
   countOwn: 'SELECT COUNT(*) AS n FROM habits WHERE user_id = ?',
-  findOwn: 'SELECT id, title, effort, weekdays, created_at AS createdAt FROM habits WHERE id = ? AND user_id = ?',
-  insert: 'INSERT INTO habits (id, user_id, title, effort, weekdays, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+  findOwn: 'SELECT id, title, effort, weekdays, created_at AS createdAt, time, description FROM habits WHERE id = ? AND user_id = ?',
+  insert: 'INSERT INTO habits (id, user_id, title, effort, weekdays, created_at, time, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
 };
 
 const toPublic = (row) => ({
@@ -17,6 +17,8 @@ const toPublic = (row) => ({
   effort: row.effort,
   weekdays: [...row.weekdays].map(Number),
   createdAt: row.createdAt,
+  time: row.time,
+  description: row.description,
 });
 
 export function createHabitService({ db, now }) {
@@ -25,12 +27,12 @@ export function createHabitService({ db, now }) {
       return (await db.all(SQL.listOwn, [user.id])).map(toPublic);
     },
 
-    async create(user, { title, effort, weekdays }) {
+    async create(user, { title, effort, weekdays, time = null, description = null }) {
       if ((await db.get(SQL.countOwn, [user.id])).n >= MAX_HABITS) {
         throw new ConflictError(`Limite de ${MAX_HABITS} hábitos atingido.`);
       }
       const id = randomUUID();
-      await db.run(SQL.insert, [id, user.id, title, effort, [...new Set(weekdays)].sort().join(''), now()]);
+      await db.run(SQL.insert, [id, user.id, title, effort, [...new Set(weekdays)].sort().join(''), now(), time, description || null]);
       return toPublic(await db.get(SQL.findOwn, [id, user.id]));
     },
 

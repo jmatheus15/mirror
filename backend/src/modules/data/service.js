@@ -7,16 +7,16 @@ export const EXPORT_VERSION = 1;
 
 const SQL = {
   findUser: 'SELECT name, email, timezone FROM users WHERE id = ?',
-  listHabits: 'SELECT id, title, effort, weekdays, created_at AS createdAt FROM habits WHERE user_id = ? ORDER BY created_at, rowid',
+  listHabits: 'SELECT id, title, effort, weekdays, created_at AS createdAt, time, description FROM habits WHERE user_id = ? ORDER BY created_at, rowid',
   listTasks: `
     SELECT title, effort, date, created_at AS createdAt, completed_at AS completedAt,
-           quick, deleted_at AS deletedAt, habit_id AS habit
+           quick, deleted_at AS deletedAt, habit_id AS habit, time, description
     FROM tasks WHERE user_id = ? ORDER BY date, created_at, rowid`,
   countData: 'SELECT (SELECT COUNT(*) FROM tasks WHERE user_id = ?) + (SELECT COUNT(*) FROM habits WHERE user_id = ?) AS n',
-  insertHabit: 'INSERT INTO habits (id, user_id, title, effort, weekdays, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+  insertHabit: 'INSERT INTO habits (id, user_id, title, effort, weekdays, created_at, time, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
   insertTask: `
-    INSERT INTO tasks (id, user_id, title, effort, date, created_at, completed_at, quick, deleted_at, habit_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    INSERT INTO tasks (id, user_id, title, effort, date, created_at, completed_at, quick, deleted_at, habit_id, time, description)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 };
 
 /** Exportar e importar os dados de uma conta (ADR 0021). */
@@ -29,8 +29,8 @@ export function createDataService({ db, now }) {
         version: EXPORT_VERSION,
         exportedAt: new Date(now()).toISOString(),
         user: { name, email, timezone },
-        habits: (await db.all(SQL.listHabits, [user.id])).map(({ id, title, effort, weekdays, createdAt }) => ({
-          ref: id, title, effort, weekdays: [...weekdays].map(Number), createdAt,
+        habits: (await db.all(SQL.listHabits, [user.id])).map(({ id, title, effort, weekdays, createdAt, time, description }) => ({
+          ref: id, title, effort, weekdays: [...weekdays].map(Number), createdAt, time, description,
         })),
         tasks: (await db.all(SQL.listTasks, [user.id])).map((t) => ({
           title: t.title,
@@ -41,6 +41,8 @@ export function createDataService({ db, now }) {
           quick: t.quick === 1,
           deletedAt: t.deletedAt,
           habit: t.habit,
+          time: t.time,
+          description: t.description,
         })),
       };
     },
@@ -57,11 +59,13 @@ export function createDataService({ db, now }) {
       await db.batch([
         ...habits.map((habit) => [SQL.insertHabit, [
           newIds.get(habit.ref), user.id, habit.title, habit.effort, [...new Set(habit.weekdays)].sort().join(''), habit.createdAt,
+          habit.time ?? null, habit.description || null,
         ]]),
         ...tasks.map((task) => [SQL.insertTask, [
           randomUUID(), user.id, task.title, task.effort, task.date, task.createdAt, task.completedAt,
           task.completedAt != null && isQuick(task.createdAt, task.completedAt) ? 1 : 0,
           task.deletedAt, task.habit == null ? null : newIds.get(task.habit),
+          task.time ?? null, task.description || null,
         ]]),
       ]);
       return { habits: habits.length, tasks: tasks.length };

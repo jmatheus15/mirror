@@ -80,6 +80,13 @@ export const MIGRATIONS = Object.freeze([
     )`,
     'CREATE INDEX rate_limits_reset ON rate_limits (reset_at)',
   ],
+  // 5 — horário (HH:MM) e descrição opcionais em tarefas e hábitos, pedidos no teste de usabilidade.
+  [
+    'ALTER TABLE tasks ADD COLUMN time TEXT',
+    'ALTER TABLE tasks ADD COLUMN description TEXT',
+    'ALTER TABLE habits ADD COLUMN time TEXT',
+    'ALTER TABLE habits ADD COLUMN description TEXT',
+  ],
 ]);
 
 /**

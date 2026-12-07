@@ -118,7 +118,7 @@
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
             "url": "{{baseUrl}}/api/tasks",
-            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Estudar JavaScript\",\n  \"effort\": \"medium\"\n}" }
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Estudar JavaScript\",\n  \"effort\": \"medium\",\n  \"time\": \"19:30\",\n  \"description\": \"Capítulo de promises\"\n}" }
           },
           "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
             "pm.test('201 com dados da tarefa', () => {",
