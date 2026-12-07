@@ -79,7 +79,7 @@ Em telas grandes, grade de 3 colunas (3 · 6 · 3). No celular, os blocos empilh
 | Esquerda | **PERFORMANCE** | Desempenho, procrastinação, tarefas, concluídas, impacto e streak |
 | | **PROGRESSÃO** | Nível e barra de XP |
 | | **DIAGNÓSTICO** | Leitura automática do dia |
-| Centro | **TERMINAL DE TAREFAS** | Título + dificuldade (Leve / Média / Pesada) e Enter |
+| Centro | **TERMINAL DE TAREFAS** | Título + dificuldade (Leve / Média / Pesada) e Enter; horário e descrição opcionais (tarefas com horário aparecem primeiro, em ordem) |
 | | **TAREFAS ATIVAS** | Tarefas de hoje com filtros Todas / Pendentes / Concluídas, concluir, editar o título (lápis; Enter salva, Esc cancela) e remover |
 | Direita | **CICLO SEMANAL** | Últimos 7 dias: sucesso, não fechado, em andamento ou vazio |
 | | **STATUS DO CICLO** | Aguardando, ciclo iniciado, execução em curso ou ciclo concluído |
@@ -88,7 +88,7 @@ Em telas grandes, grade de 3 colunas (3 · 6 · 3). No celular, os blocos empilh
 
 No topo: marca, navegação **PAINEL / HÁBITOS / HISTÓRICO**, nome da pessoa e os botões **PERFIL** e **SAIR**.
 
-**HÁBITOS** (`#/habitos`) cria tarefas que se repetem: título, dificuldade e dias da semana (todos marcados por padrão). No dia certo, a tarefa aparece sozinha no painel com a etiqueta **HÁBITO**, na primeira vez que você abre o app. Dias em que você não abriu o app não ganham tarefas pendentes. Excluir a tarefa do dia não a recria; excluir o hábito mantém as tarefas que ele já criou — [ADR 0020](adr/0020-habitos.md).
+**HÁBITOS** (`#/habitos`) cria tarefas que se repetem: título, dificuldade, dias da semana (todos marcados por padrão) e, se quiser, horário e descrição, que passam para a tarefa do dia. No dia certo, a tarefa aparece sozinha no painel com a etiqueta **HÁBITO**, na primeira vez que você abre o app. Dias em que você não abriu o app não ganham tarefas pendentes. Excluir a tarefa do dia não a recria; excluir o hábito mantém as tarefas que ele já criou — [ADR 0020](adr/0020-habitos.md).
 
 **HISTÓRICO** (`#/historico`) mostra os últimos 7, 30 ou 90 dias: dias de sucesso, dias ativos, foco médio e XP do período; um gráfico de barras com o foco de cada dia (passe o mouse para ver os números); e uma tabela dos dias com tarefas. **VER** em uma linha mostra as tarefas daquele dia, só para leitura — [ADR 0019](adr/0019-historico.md).
 

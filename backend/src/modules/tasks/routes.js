@@ -3,9 +3,15 @@ import { requireAtLeastOne, validate } from '../../http/validate.js';
 import { EFFORT_KEYS, isValidDate } from '../../domain/game.js';
 
 const TITLE = { type: 'string', required: true, min: 1, max: 120 };
+/** Horário e descrição opcionais; os mesmos em hábitos e na importação (DRY). */
+export const DETAIL_FIELDS = {
+  time: { type: 'string', required: false, nullable: true, pattern: /^([01]\d|2[0-3]):[0-5]\d$/, message: 'horário no formato HH:MM' },
+  description: { type: 'string', required: false, nullable: true, max: 500 },
+};
 const createSchema = {
   title: TITLE,
   effort: { type: 'string', required: true, enum: EFFORT_KEYS },
+  ...DETAIL_FIELDS,
 };
 const updateSchema = {
   title: { ...TITLE, required: false },

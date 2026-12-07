@@ -2,6 +2,7 @@ import { BadRequestError } from '../../http/errors.js';
 import { validate } from '../../http/validate.js';
 import { EFFORT_KEYS, isValidDate } from '../../domain/game.js';
 import { MAX_HABITS } from '../habits/service.js';
+import { DETAIL_FIELDS } from '../tasks/routes.js';
 import { EXPORT_FORMAT, EXPORT_VERSION } from './service.js';
 
 export const IMPORT_LIMIT_BYTES = 2 * 1024 * 1024;
@@ -32,6 +33,7 @@ const habitSchema = {
     message: 'lista de 1 a 7 dias entre 0 e 6',
   },
   createdAt: { type: 'number', required: true, check: isTimestamp, message: 'timestamp inválido' },
+  ...DETAIL_FIELDS,
 };
 
 function taskSchema(today, now) {
@@ -45,6 +47,7 @@ function taskSchema(today, now) {
     deletedAt: { ...time, required: true, nullable: true },
     quick: { type: 'boolean' }, // ignorado: recalculado no servidor
     habit: { ...REF, required: true, nullable: true },
+    ...DETAIL_FIELDS,
   };
 }
 

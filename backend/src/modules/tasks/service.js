@@ -3,13 +3,16 @@ import { ConflictError, NotFoundError } from '../../http/errors.js';
 import { EFFORTS, dateInTimeZone, earnedXp, isQuick } from '../../domain/game.js';
 
 const COLUMNS = `id, title, effort, date, created_at AS createdAt, completed_at AS completedAt,
-  quick, deleted_at AS deletedAt, habit_id AS habitId`;
+  quick, deleted_at AS deletedAt, habit_id AS habitId, time, description`;
 
 const SQL = {
-  insert: 'INSERT INTO tasks (id, user_id, title, effort, date, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+  insert: 'INSERT INTO tasks (id, user_id, title, effort, date, created_at, time, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
   // OR IGNORE + índice único (habit_id, date): gerar de novo não duplica, nem com requisições simultâneas.
-  insertFromHabit: 'INSERT OR IGNORE INTO tasks (id, user_id, title, effort, date, created_at, habit_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
-  listByDate: `SELECT ${COLUMNS} FROM tasks WHERE user_id = ? AND date = ? AND deleted_at IS NULL ORDER BY created_at, rowid`,
+  insertFromHabit: `INSERT OR IGNORE INTO tasks (id, user_id, title, effort, date, created_at, habit_id, time, description)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  // Com horário primeiro, em ordem de horário; sem horário depois, na ordem de criação.
+  listByDate: `SELECT ${COLUMNS} FROM tasks WHERE user_id = ? AND date = ? AND deleted_at IS NULL
+    ORDER BY time IS NULL, time, created_at, rowid`,
   listAll: `SELECT ${COLUMNS} FROM tasks WHERE user_id = ?`,
   findOwn: `SELECT ${COLUMNS} FROM tasks WHERE id = ? AND user_id = ? AND deleted_at IS NULL`,
   updateCompletion: 'UPDATE tasks SET completed_at = ?, quick = ? WHERE id = ? AND user_id = ?',
@@ -29,6 +32,8 @@ const toPublic = (row) => ({
   xp: EFFORTS[row.effort].xp,
   earnedXp: earnedXp(row),
   habitId: row.habitId,
+  time: row.time,
+  description: row.description,
 });
 
 /** `habits` (opcional) fornece dueOn(user, date): os hábitos que geram tarefa naquele dia. */
@@ -45,7 +50,7 @@ export function createTaskService({ db, now, habits }) {
     const due = await habits.dueOn(user, date);
     if (!due.length) return;
     await db.batch(due.map((habit) => [
-      SQL.insertFromHabit, [randomUUID(), user.id, habit.title, habit.effort, date, now(), habit.id],
+      SQL.insertFromHabit, [randomUUID(), user.id, habit.title, habit.effort, date, now(), habit.id, habit.time, habit.description],
     ]));
   }
 
@@ -68,9 +73,9 @@ export function createTaskService({ db, now, habits }) {
       return rows;
     },
 
-    async create(user, { title, effort }) {
+    async create(user, { title, effort, time = null, description = null }) {
       const id = randomUUID();
-      await db.run(SQL.insert, [id, user.id, title, effort, today(user), now()]);
+      await db.run(SQL.insert, [id, user.id, title, effort, today(user), now(), time, description || null]);
       return toPublic(await db.get(SQL.findOwn, [id, user.id]));
     },
 
